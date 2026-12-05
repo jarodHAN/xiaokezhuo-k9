@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>小课桌 K6 · 家长设置入口指引</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,sans-serif;
+    background:#F4F6FB;color:#1A1E29;padding:34px 40px 60px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  .kicker{font-size:11px;letter-spacing:.18em;color:#98A0B3;text-transform:uppercase;margin-bottom:10px}
+  h1{font-size:30px;line-height:1.35;font-weight:700;letter-spacing:-.01em}
+  h1 small{display:block;font-size:15px;font-weight:400;color:#5A6377;margin-top:8px;letter-spacing:0}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+  .chip{
+    font-size:11.5px;color:#5A6377;background:#fff;border:1px solid #E7EAF2;
+    border-radius:999px;padding:4px 11px;
+  }
+  .chip b{color:#1A1E29;font-weight:600}
+  .rule{height:1px;background:#E7EAF2;margin:26px 0 28px}
+
+  /* ---- 标注图 ---- */
+  .shot{
+    position:relative;border-radius:16px;overflow:hidden;
+    border:1px solid #E1E6F2;background:#fff;
+    box-shadow:0 10px 30px rgba(26,30,41,.07);
+  }
+  .shot img{display:block;width:100%}
+  .hl{position:absolute;border-radius:999px;pointer-events:none}
+  .hl.good{border:2.5px solid #3B5BFF;box-shadow:0 0 0 4px rgba(59,91,255,.16),0 0 22px rgba(59,91,255,.35)}
+  .hl.bad{border:2px dashed #C0392B;box-shadow:0 0 0 4px rgba(229,72,77,.10)}
+  .tag{
+    position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);
+    width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;color:#fff;white-space:nowrap;
+  }
+  .hl.bad .tag{top:50%;left:0;transform:translate(-150%,-50%)}
+  .good .tag{background:#3B5BFF}
+  .bad .tag{background:#C0392B}
+
+  .legend{display:flex;gap:26px;flex-wrap:wrap;margin:22px 0 0;padding-left:2px}
+  .li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:#5A6377}
+  .dot{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+       font-size:12px;font-weight:700;color:#fff;margin-top:1px}
+  .dot.g{background:#3B5BFF}
+  .dot.b{background:#C0392B}
+  .li b{color:#1A1E29;font-weight:600}
+
+  h2{font-size:19px;font-weight:700;margin:34px 0 6px;letter-spacing:-.01em}
+  h2 .idx{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:7px;background:#1A1E29;color:#fff;
+    font-size:12px;margin-right:10px;vertical-align:2px;
+  }
+  p.lead{font-size:13.5px;color:#5A6377;line-height:1.7;margin-bottom:14px}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;
+        border:1px solid #E7EAF2;font-size:13px}
+  th{background:#FAFBFE;text-align:left;font-weight:600;color:#5A6377;font-size:11.5px;
+     letter-spacing:.04em;padding:11px 14px;border-bottom:1px solid #E7EAF2}
+  td{padding:12px 14px;border-bottom:1px solid #F1F3F9;vertical-align:top;line-height:1.6}
+  tr:last-child td{border-bottom:none}
+  td.k{color:#1A1E29;font-weight:600;white-space:nowrap}
+  code{
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;
+    background:#F1F3F9;border-radius:5px;padding:1.5px 5px;color:#2E4191;
+  }
+
+  .box{border-radius:12px;padding:15px 18px;font-size:13px;line-height:1.72;margin-top:16px}
+  .box .t{font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .box.ok{background:#E4F6EF;color:#0B7A58;border:1px solid #B7E3D2}
+  .box.ok .t{color:#0B7A58}
+  .box.warn{background:#FFF6E3;color:#8A5A00;border:1px solid #F5DFB0}
+  .box.warn .t{color:#8A5A00}
+  .box b{font-weight:700}
+  .box code{background:rgba(255,255,255,.75)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">小课桌 K6 · 家长端</div>
+  <h1>家长设置在哪里，怎么进
+    <small>长按右上角时间胶囊，输入家长码即可。其他页面有同样的入口。</small>
+  </h1>
+
+  <div class="meta">
+    <span class="chip">版本 <b>1.5.0</b></span>
+    <span class="chip">设备 <b>联想 TB128FU</b></span>
+    <span class="chip">家长码 <b>已设置（值不外泄）</b></span>
+    <span class="chip">入口 <b>长按时间胶囊</b></span>
+  </div>
+
+  <div class="rule"></div>
+
+  <div class="shot">
+    <img src="screens/19-guide-entry.png" alt="小课桌首页">
+    <div class="hl bad" style="left:83.2%;top:2.8%;width:7.2%;height:4.2%"><span class="tag">②</span></div>
+    <div class="hl good" style="left:90.9%;top:2.8%;width:7.2%;height:4.2%"><span class="tag">①</span></div>
+  </div>
+
+  <div class="legend">
+    <div class="li"><span class="dot g">①</span><div><b>长按这里</b> —— 显示「剩余 51:46」的时间胶囊。长按约 1 秒，弹出家长码输入框。</div></div>
+    <div class="li"><span class="dot b">②</span><div><b>不是入口</b> —— 这是「上网课」按钮，点一下直接打开知林智学，不要长按它。</div></div>
+  </div>
+
+  <div class="box ok">
+    <div class="t">最短路径（3 步）</div>
+    <b>长按右上角「剩余 XX:XX」→ 输入家长码 → 点「确定」</b><br>
+    家长码在首次使用时由家长自行设置（4–6 位），设置页与输入框均只显示掩码，不显示明文。
+  </div>
+
+  <h2><span class="idx">02</span>全部入口一览</h2>
+  <p class="lead">这个应用没有「设置」图标——那是孩子的界面里最容易误点的地方。所有入口都要求先过家长码，且都藏在实际内容背后。</p>
+
+  <table>
+    <thead><tr><th style="width:26%">所在页面</th><th style="width:34%">怎么触发</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="k">今日任务（首页）</td><td>长按右上角「剩余 XX:XX」约 1 秒</td><td>最常用。网课期间胶囊是绿底，但仍显示「剩余」，照样长按</td></tr>
+      <tr><td class="k">知识点微课</td><td>长按右上角时间胶囊</td><td>胶囊在每一个内容页的右上角，位置固定</td></tr>
+      <tr><td class="k">练习作答</td><td>长按右上角时间胶囊</td><td>同上；答题中途也能进设置</td></tr>
+      <tr><td class="k">达标结算</td><td>长按右上角时间胶囊</td><td>自由时间页同样可进</td></tr>
+      <tr><td class="k">时间到锁定页</td><td>点底部「本次解锁会记入学习报告 · 查看今日报告 →」</td><td>锁定页是深色的，没有胶囊，用这行小字</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="idx">03</span>进不去怎么办</h2>
+  <p class="lead">按顺序排查，通常第 1 条就够。</p>
+  <table>
+    <thead><tr><th style="width:30%">现象</th><th>原因与处理</th></tr></thead>
+    <tbody>
+      <tr><td class="k">长按没反应</td><td>右下角会被系统手势区吃掉，长按位置要落在胶囊文字上；或改用锁定页那行小字。首次触摸还可能被全屏沉浸模式吞掉，再按一次即可。</td></tr>
+      <tr><td class="k">提示「家长码不正确」</td><td>输入当前有效的家长码（首次使用时自行设置的值），输入框只显示掩码。</td></tr>
+      <tr><td class="k">提示「已锁定，请 N 分钟后再试」</td><td>连续输错 5 次触发 10 分钟冷却，等冷却结束后再输入正确家长码。</td></tr>
+      <tr><td class="k">忘了家长码</td><td>如需重置家长码，请通过受控的设备所有者（ADB/dpm）或重新走首次设置流程处理，具体见《安装与验收说明》。</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="idx">04</span>进去以后能做什么</h2>
+  <p class="lead">家长设置页自上而下分成五块，越往下越「重」，避免误操作。</p>
+  <table>
+    <thead><tr><th style="width:26%">区块</th><th>能做的事</th></tr></thead>
+    <tbody>
+      <tr><td class="k">设备管控</td><td>查看 Device Owner 是否生效、状态栏是否已禁、是否处于锁定</td></tr>
+      <tr><td class="k">字号大小</td><td>标准 / 大 / 特大 / 超大 四档（默认「大」，已比原版放大一号），点一下全界面立即生效</td></tr>
+      <tr><td class="k">配额</td><td>每日学习时长、达标解锁时长、每日题量、正确率要求（各自 −／+）</td></tr>
+      <tr><td class="k">应急口令</td><td>生成一次性 8 位口令（20 分钟、用后即废），用于紧急使用平板</td></tr>
+      <tr><td class="k">网课放行</td><td>知林智学的开关；「现在上网课」直接跳转</td></tr>
+      <tr><td class="k">操作</td><td>加 10 分钟、重置今日、立即锁定、查看学习报告、结束并解锁、解除设备管控（需再输一次家长码）</td></tr>
+      <tr><td class="k">家长码</td><td>页面最底部，点「修改家长码」重设；只显示位数，不回显内容</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <div class="t">两个容易误触的位置</div>
+    「重置今日」和「修改家长码」在页面底部挨得比较近，点击前确认落点；<br>
+    「解除设备管控」会让平板彻底脱离管控，虽然要再验一次家长码，也请只在正式交还设备时使用。
+  </div>
+
+</div>
+</body>
+</html>

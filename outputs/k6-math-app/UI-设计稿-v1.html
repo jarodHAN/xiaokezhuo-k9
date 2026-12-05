@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小课桌 K6 · UI 设计稿 v1</title>
+<style>
+  :root{
+    --board:#0D0F14;
+    --board-2:#141821;
+    --b-line:#242B38;
+    --b-ink:#F2F4F8;
+    --b-ink-2:#98A2B8;
+    --b-ink-3:#5E6879;
+
+    --c-bg:#F4F6FB;
+    --c-card:#FFFFFF;
+    --c-ink:#1A1E29;
+    --c-ink-2:#5A6377;
+    --c-ink-3:#98A0B3;
+    --c-line:#E7EAF2;
+    --brand:#3B5BFF;
+    --brand-2:#6E86FF;
+    --brand-soft:#EAEEFF;
+    --orange:#FF7A45;
+    --orange-soft:#FFF0E8;
+    --jade:#12A87A;
+    --jade-soft:#E4F6EF;
+    --amber:#F0A020;
+    --amber-soft:#FFF6E3;
+    --red:#E5484D;
+    --red-soft:#FDECEC;
+    --serif:"Songti SC","Source Han Serif SC",Georgia,serif;
+    --sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--board);color:var(--b-ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 20% -10%,#1B2540 0%,transparent 45%),
+                     radial-gradient(circle at 90% 10%,#241C33 0%,transparent 40%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1280px;margin:0 auto;padding:64px 48px 120px;}
+
+  /* 页头 */
+  header{border-bottom:1px solid var(--b-line);padding-bottom:38px;margin-bottom:56px;}
+  .kicker{font-size:11px;letter-spacing:.32em;color:var(--brand-2);font-weight:600;}
+  h1{font-family:var(--serif);font-size:40px;line-height:1.25;margin:16px 0 0;letter-spacing:.01em;}
+  .sub{color:var(--b-ink-2);font-size:15px;line-height:1.8;max-width:720px;margin-top:14px;}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
+  .meta span{font-size:11.5px;padding:5px 12px;border:1px solid var(--b-line);border-radius:999px;color:var(--b-ink-2);}
+  .meta b{color:var(--b-ink);font-weight:600;}
+
+  h2{font-family:var(--serif);font-size:23px;margin:0 0 8px;display:flex;align-items:center;gap:12px;}
+  h2 .n{font-size:10.5px;letter-spacing:.14em;background:var(--brand);color:#fff;padding:3px 8px;border-radius:3px;font-family:var(--sans);font-weight:600;}
+  .lead{color:var(--b-ink-2);font-size:13.5px;margin:0 0 32px;}
+  section{margin-bottom:76px;}
+
+  /* 屏幕容器 */
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:34px 30px;}
+  .shot{display:flex;flex-direction:column;gap:12px;}
+  .label{display:flex;align-items:baseline;gap:10px;font-size:12.5px;color:var(--b-ink-2);}
+  .label b{color:var(--b-ink);font-weight:600;font-size:13.5px;}
+  .label .no{font-family:var(--serif);color:var(--brand-2);font-size:11px;letter-spacing:.1em;}
+
+  .fit{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--b-line);background:#000;}
+  .fit.pad{width:100%;aspect-ratio:1024/640;}
+  .fit.pad .canvas{width:1024px;height:640px;transform-origin:top left;transform:scale(var(--s));}
+  .canvas{position:absolute;top:0;left:0;}
+
+  /* ============ 学生端 App 画布 ============ */
+  .pad-c{width:1024px;height:640px;background:var(--c-bg);color:var(--c-ink);font-size:14px;overflow:hidden;position:relative;}
+  .pad-c .top{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo .mk{width:26px;height:26px;border-radius:8px;background:var(--brand);position:relative;}
+  .logo .mk::after{content:"";position:absolute;left:7px;top:6px;width:12px;height:12px;border:2.5px solid #fff;border-radius:3px;}
+  .logo .nm{font-size:16px;font-weight:700;letter-spacing:.02em;}
+  .logo .who{font-size:11.5px;color:var(--c-ink-3);margin-left:2px;}
+  .pill-time{
+    display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--c-line);
+    padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--c-ink);
+    box-shadow:0 2px 8px rgba(20,30,60,.05);
+  }
+  .pill-time .dot{width:7px;height:7px;border-radius:50%;background:var(--jade);}
+  .pill-time.warn{color:#8A5A00;background:var(--amber-soft);border-color:#F5DFB0;}
+  .pill-time.warn .dot{background:var(--amber);}
+  .pill-time strong{font-variant-numeric:tabular-nums;font-size:14.5px;letter-spacing:.02em;}
+
+  /* 首页 */
+  .home-body{display:flex;gap:22px;padding:6px 26px 0;height:466px;}
+  .home-bottom{padding:12px 26px 0;}
+  .home-bottom .cta{height:58px;}
+  .home-left{width:284px;display:flex;flex-direction:column;gap:14px;}
+  .ringcard{background:#fff;border-radius:20px;padding:18px 16px 16px;text-align:center;border:1px solid var(--c-line);flex:1;display:flex;flex-direction:column;justify-content:center;}
+  .ringwrap{position:relative;width:158px;height:158px;margin:4px auto 0;}
+  .ringwrap .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ringwrap .big{font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .ringwrap .cap{font-size:11px;color:var(--c-ink-3);margin-top:3px;letter-spacing:.04em;}
+  .ringcard .foot{font-size:12px;color:var(--c-ink-2);margin-top:10px;}
+  .ringcard .foot b{color:var(--c-ink);}
+  .streak{display:flex;gap:8px;justify-content:center;margin-top:2px;}
+  .streak i{width:22px;height:6px;border-radius:3px;background:var(--c-line);}
+  .streak i.on{background:var(--brand);}
+  .tipcard{background:var(--brand-soft);border-radius:16px;padding:14px 16px;font-size:12px;color:#2E4191;line-height:1.65;flex:0 0 auto;}
+  .tipcard b{color:#1B2B70;}
+
+  .home-right{flex:1;display:flex;flex-direction:column;gap:12px;}
+  .task{background:#fff;border:1px solid var(--c-line);border-radius:18px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex:1;}
+  .task .ic{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:0 0 44px;}
+  .ic.i1{background:var(--brand-soft);color:var(--brand);}
+  .ic.i2{background:var(--orange-soft);color:var(--orange);}
+  .ic.i3{background:var(--jade-soft);color:var(--jade);}
+  .task .main{flex:1;min-width:0;}
+  .task .t1{font-size:15.5px;font-weight:600;letter-spacing:.01em;}
+  .task .t2{font-size:11.5px;color:var(--c-ink-3);margin-top:2px;}
+  .bar{height:6px;border-radius:3px;background:#EFF1F7;margin-top:9px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:3px;background:var(--brand);}
+  .bar i.o{background:var(--orange);}
+  .bar i.j{background:var(--jade);}
+  .chipsm{font-size:11px;padding:4px 10px;border-radius:999px;background:#F1F3F9;color:var(--c-ink-2);white-space:nowrap;}
+  .chipsm.ok{background:var(--jade-soft);color:#0B7A58;font-weight:600;}
+  .cta{
+    margin-top:2px;height:56px;border-radius:16px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;
+    box-shadow:0 8px 20px rgba(59,91,255,.25);
+  }
+
+  /* 答题页 */
+  .quiz .top{height:62px;border-bottom:1px solid var(--c-line);background:#fff;}
+  .segs{display:flex;gap:4px;align-items:center;}
+  .segs i{width:26px;height:5px;border-radius:3px;background:#E9ECF4;}
+  .segs i.done{background:var(--brand);}
+  .segs i.now{background:var(--orange);width:34px;}
+  .qbody{display:flex;gap:0;height:578px;}
+  .qleft{flex:1;padding:26px 28px;display:flex;flex-direction:column;justify-content:space-between;}
+  .qtag{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#2E4191;background:var(--brand-soft);padding:4px 10px;border-radius:999px;font-weight:600;}
+  .qstem{font-size:22px;line-height:1.85;font-weight:500;margin-top:18px;letter-spacing:.01em;}
+  .qstem em{font-style:normal;font-weight:700;color:var(--brand);}
+  .ansbox{
+    margin-top:26px;background:#fff;border:2px solid var(--brand);border-radius:16px;
+    height:74px;display:flex;align-items:center;padding:0 20px;gap:12px;
+    box-shadow:0 4px 16px rgba(59,91,255,.10);
+  }
+  .ansbox .v{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .ansbox .cur{width:2px;height:34px;background:var(--brand);animation:bl 1s steps(1) infinite;}
+  @keyframes bl{50%{opacity:0;}}
+  .ansbox .unit{margin-left:auto;font-size:15px;color:var(--c-ink-3);}
+  .qhint{margin-top:18px;background:#F5F7FD;border:1px solid #E6EAF6;border-radius:12px;padding:12px 16px;font-size:13.5px;color:#4A5570;display:flex;gap:10px;align-items:center;line-height:1.6;}
+  .qhint .qi{width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 20px;}
+  .qfoot{display:flex;gap:12px;align-items:center;}
+  .btn-ghost{height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--c-line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--c-ink-2);}
+  .btn-main{height:48px;padding:0 34px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;margin-left:auto;box-shadow:0 6px 16px rgba(59,91,255,.22);}
+
+  .qright{width:372px;background:#fff;border-left:1px solid var(--c-line);padding:18px 20px;display:flex;flex-direction:column;}
+  .qh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--c-ink-3);}
+  .qh b{color:var(--c-ink);font-size:13px;font-weight:600;}
+  .paper{
+    margin-top:10px;height:230px;border-radius:14px;background:#FCFCFA;border:1px dashed #D9DEEA;
+    background-image:radial-gradient(#DDE3F0 1px,transparent 1px);background-size:18px 18px;
+    position:relative;overflow:hidden;
+  }
+  .paper .hand{position:absolute;left:26px;top:38px;font-family:"Bradley Hand","Songti SC",cursive;font-size:26px;color:#2E3A55;transform:rotate(-2deg);line-height:1.9;}
+  .paper .hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:#B4BCCC;}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;}
+  .key{height:46px;border-radius:11px;background:#F4F6FB;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;color:var(--c-ink);}
+  .key.fn{background:#EDF0F8;font-size:14px;color:var(--c-ink-2);}
+  .key.enter{background:var(--brand);color:#fff;}
+
+  /* 锁定页 */
+  .lock-c{width:1024px;height:640px;background:#12141B;color:#F2F4F8;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+  .lock-c::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(59,91,255,.20),transparent 62%);top:-220px;left:-140px;}
+  .lock-c::after{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,122,69,.14),transparent 64%);bottom:-240px;right:-120px;}
+  .lockbox{position:relative;width:560px;text-align:center;}
+  .lockicon{width:76px;height:76px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:30px;}
+  .lockbox h1{font-size:33px;font-weight:600;margin:22px 0 8px;letter-spacing:.01em;font-family:var(--sans);}
+  .lockbox .s1{font-size:14px;color:#8E97AB;letter-spacing:.02em;}
+  .lockstat{display:flex;gap:1px;margin:26px 0 0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.08);}
+  .lockstat div{flex:1;background:rgba(255,255,255,.04);padding:14px 8px;}
+  .lockstat .k{font-size:10.5px;color:#7C869C;letter-spacing:.08em;}
+  .lockstat .v{font-size:21px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums;}
+  .locktip{background:rgba(59,91,255,.12);border:1px solid rgba(59,91,255,.28);border-radius:14px;padding:14px 18px;font-size:13px;line-height:1.7;color:#C3CCF5;margin-top:18px;text-align:left;}
+  .lockbtn{height:54px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;margin-top:18px;color:#E8ECF6;}
+  .locklink{font-size:12px;color:#6E7891;margin-top:14px;}
+
+  /* 结算页 */
+  .done-c{width:1024px;height:640px;background:linear-gradient(160deg,#F0F4FF 0%,#F7F9FE 42%,#FFF6F0 100%);color:var(--c-ink);padding:34px 40px;position:relative;overflow:hidden;}
+  .done-c .badge{width:64px;height:64px;border-radius:22px;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 10px 26px rgba(18,168,122,.28);}
+  .done-head{display:flex;align-items:center;gap:18px;}
+  .done-head h1{font-size:31px;margin:0;letter-spacing:.01em;}
+  .done-head p{margin:3px 0 0;font-size:13px;color:var(--c-ink-2);}
+  .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px;}
+  .stat{background:#fff;border-radius:16px;padding:16px 18px;border:1px solid var(--c-line);}
+  .stat .k{font-size:11.5px;color:var(--c-ink-3);letter-spacing:.04em;}
+  .stat .v{font-size:27px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;}
+  .stat .v small{font-size:13px;font-weight:500;color:var(--c-ink-3);margin-left:2px;}
+  .unlock{
+    margin-top:18px;border-radius:20px;padding:22px 26px;color:#fff;
+    background:linear-gradient(115deg,#3B5BFF 0%,#6D4BFF 58%,#9B5CFF 100%);
+    display:flex;align-items:center;justify-content:space-between;box-shadow:0 16px 40px rgba(74,72,255,.28);
+  }
+  .unlock .l .k{font-size:11.5px;opacity:.78;letter-spacing:.1em;}
+  .unlock .l .v{font-size:34px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;}
+  .unlock .l .s{font-size:12px;opacity:.8;margin-top:2px;}
+  .unlock .b{background:#fff;color:#3B3BE0;height:48px;padding:0 26px;border-radius:12px;display:flex;align-items:center;font-size:15px;font-weight:700;}
+  .nextrow{display:flex;gap:12px;margin-top:16px;}
+  .ncard{flex:1;background:#fff;border:1px solid var(--c-line);border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:10px;}
+  .ncard .d{width:8px;height:8px;border-radius:50%;background:var(--orange);}
+  .ncard .t{font-size:12.5px;color:var(--c-ink-2);}
+  .ncard .t b{color:var(--c-ink);}
+
+  /* ============ 手机（家长端） ============ */
+  .fit.phone{width:100%;aspect-ratio:390/844;max-width:300px;}
+  .fit.phone .canvas{width:390px;height:844px;transform-origin:top left;transform:scale(var(--s));}
+  .ph{width:390px;height:844px;background:#F6F7FB;color:var(--c-ink);position:relative;overflow:hidden;font-size:13px;}
+  .ph .sbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:11px;color:#4A5265;font-weight:600;}
+  .ph .hd{padding:6px 20px 14px;}
+  .ph .hd .hi{font-size:11.5px;color:var(--c-ink-3);}
+  .ph .hd h1{font-size:22px;margin:4px 0 0;font-family:var(--sans);font-weight:700;letter-spacing:.01em;}
+  .devcard{margin:0 16px;background:#fff;border-radius:20px;padding:18px;border:1px solid var(--c-line);box-shadow:0 6px 18px rgba(20,30,60,.05);}
+  .devrow{display:flex;align-items:center;justify-content:space-between;}
+  .devname{font-size:14px;font-weight:600;}
+  .devsub{font-size:11px;color:var(--c-ink-3);margin-top:2px;display:flex;align-items:center;gap:5px;}
+  .online{width:6px;height:6px;border-radius:50%;background:var(--jade);}
+  .bigtime{display:flex;align-items:flex-end;gap:6px;margin-top:16px;}
+  .bigtime .v{font-size:38px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .bigtime .u{font-size:12px;color:var(--c-ink-3);padding-bottom:5px;}
+  .tbar{height:8px;border-radius:4px;background:#EEF1F8;margin-top:12px;overflow:hidden;}
+  .tbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#3B5BFF,#7C8CFF);}
+  .tfoot{display:flex;justify-content:space-between;font-size:11px;color:var(--c-ink-3);margin-top:7px;}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px;}
+  .act{background:#F6F8FD;border-radius:13px;padding:11px 4px;text-align:center;}
+  .act .i{font-size:16px;}
+  .act .t{font-size:10.5px;color:var(--c-ink-2);margin-top:3px;}
+  .act.primary{background:var(--brand);}
+  .act.primary .t{color:#fff;}
+  .sec{margin:22px 20px 0;display:flex;align-items:center;justify-content:space-between;}
+  .sec .t{font-size:13px;font-weight:600;}
+  .sec .m{font-size:11px;color:var(--c-ink-3);}
+  .week{display:flex;gap:8px;margin:12px 20px 0;}
+  .wd{flex:1;text-align:center;}
+  .wd .b{height:64px;border-radius:10px;background:#E9EDF7;position:relative;overflow:hidden;display:flex;align-items:flex-end;}
+  .wd .b i{display:block;width:100%;border-radius:10px;background:var(--brand);}
+  .wd .b.miss i{background:#D9DEEB;}
+  .wd .l{font-size:10px;color:var(--c-ink-3);margin-top:5px;}
+  .wd .b.done::after{content:"✓";position:absolute;top:5px;left:0;right:0;text-align:center;font-size:10px;color:#fff;font-weight:700;}
+  /* 配额设置页 */
+  .ph .nav{height:52px;display:flex;align-items:center;padding:0 18px;gap:10px;font-size:15px;font-weight:600;}
+  .ph .nav .bk{font-size:17px;color:var(--c-ink-2);}
+  .tabs{display:flex;background:#EBEEF6;border-radius:11px;padding:3px;margin:4px 20px 0;}
+  .tabs div{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:9px;color:var(--c-ink-2);}
+  .tabs div.on{background:#fff;color:var(--c-ink);font-weight:600;box-shadow:0 2px 6px rgba(20,30,60,.07);}
+  .setcard{margin:14px 16px 0;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid var(--c-line);}
+  .setlab{display:flex;align-items:baseline;justify-content:space-between;}
+  .setlab .k{font-size:12.5px;color:var(--c-ink-2);}
+  .setlab .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .setlab .v small{font-size:11px;font-weight:400;color:var(--c-ink-3);margin-left:2px;}
+  .slider{margin-top:14px;position:relative;height:6px;border-radius:3px;background:#E9EDF7;}
+  .slider .fill{position:absolute;left:0;top:0;height:6px;width:52%;border-radius:3px;background:var(--brand);}
+  .slider .knob{position:absolute;left:52%;top:50%;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--brand);transform:translate(-50%,-50%);box-shadow:0 2px 6px rgba(20,30,60,.15);}
+  .ticks{display:flex;justify-content:space-between;font-size:10px;color:#AEB6C7;margin-top:8px;}
+  .split{margin-top:14px;display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;}
+  .split i{display:block;height:100%;}
+  .legend{display:flex;gap:14px;margin-top:10px;font-size:10.5px;color:var(--c-ink-2);}
+  .legend span{display:flex;align-items:center;gap:5px;}
+  .legend i{width:7px;height:7px;border-radius:2px;}
+  .rowset{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid #F0F2F7;}
+  .rowset:first-of-type{border-top:0;}
+  .rowset .k{font-size:12.5px;color:var(--c-ink);}
+  .rowset .k small{display:block;font-size:10.5px;color:var(--c-ink-3);margin-top:2px;}
+  .switch{width:42px;height:24px;border-radius:12px;background:var(--brand);position:relative;}
+  .switch::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;right:3px;}
+  .switch.off{background:#DDE1EB;}
+  .switch.off::after{left:3px;right:auto;}
+  .save{margin:18px 16px 0;height:50px;border-radius:15px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;box-shadow:0 10px 24px rgba(59,91,255,.22);}
+
+  /* 规范区 */
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  .spec{background:var(--board-2);border:1px solid var(--b-line);border-radius:14px;padding:18px;}
+  .spec .t{font-size:11px;letter-spacing:.14em;color:var(--b-ink-3);margin-bottom:12px;}
+  .sw{height:56px;border-radius:10px;margin-bottom:9px;display:flex;align-items:flex-end;padding:8px;}
+  .sw span{font-size:10px;font-weight:600;}
+  .swatch{display:flex;flex-direction:column;gap:2px;}
+  .swatch .nm{font-size:11px;color:var(--b-ink-2);}
+  .swatch .hx{font-size:10.5px;color:var(--b-ink-3);font-family:"SF Mono",Menlo,monospace;}
+  .typerow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;color:var(--b-ink);}
+  .typerow .r{font-size:10px;color:var(--b-ink-3);font-family:"SF Mono",Menlo,monospace;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;color:var(--b-ink-2);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--b-line);font-size:11.5px;}
+  td{padding:10px 12px;border-bottom:1px solid rgba(36,43,56,.6);color:var(--b-ink-2);vertical-align:top;}
+  td b{color:var(--b-ink);}
+
+  .flow{display:flex;align-items:stretch;gap:0;margin-top:10px;}
+  .fstep{flex:1;background:var(--board-2);border:1px solid var(--b-line);border-radius:12px;padding:16px 18px;}
+  .fstep .n{font-family:var(--serif);font-size:11px;letter-spacing:.12em;color:var(--brand-2);}
+  .fstep .t{font-size:14px;font-weight:600;margin-top:6px;}
+  .fstep .d{font-size:11.5px;color:var(--b-ink-2);line-height:1.7;margin-top:4px;}
+  .farrow{flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:var(--b-ink-3);font-size:15px;}
+
+  footer{border-top:1px solid var(--b-line);padding-top:22px;color:var(--b-ink-3);font-size:11.5px;display:flex;justify-content:space-between;}
+
+  @media (max-width:960px){
+    .wrap{padding:40px 20px 80px;}
+    .grid{grid-template-columns:1fr;}
+    .specs{grid-template-columns:1fr 1fr;}
+    .flow{flex-direction:column;gap:8px;}
+    .farrow{transform:rotate(90deg);flex-basis:auto;height:24px;}
+    h1{font-size:30px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">UI DESIGN · v1</div>
+  <h1>小课桌 K6 · 界面设计稿</h1>
+  <p class="sub">
+    面向小学六年级（11–12 岁）的数学练习与设备管控应用。设计目标是把"还剩多少时间、还差几道题"变成孩子一眼能读懂的信息，而不是靠家长口头提醒。
+  </p>
+  <div class="meta">
+    <span>画布 <b>Pad 1024×640</b></span>
+    <span>手机 <b>390×844</b></span>
+    <span>主色 <b>#3B5BFF</b></span>
+    <span>字号基准 <b>16sp</b></span>
+    <span>2026-11-30</span>
+  </div>
+</header>
+
+<!-- ========== 学生端 ========== -->
+<section>
+  <h2><span class="n">01</span>学生端 · 四个核心状态</h2>
+  <p class="lead">学生端的全部界面围绕一个循环：看见任务 → 做题 → 达标 → 解锁。任何超出这个循环的信息都不进入首屏。</p>
+
+  <div class="grid">
+
+    <!-- 1 首页 -->
+    <div class="shot">
+      <div class="label"><span class="no">S-01</span><b>今日任务</b>· 开机默认页，Lock Task 下不可离开</div>
+      <div class="fit pad" style="--s:0.56">
+        <div class="canvas">
+          <div class="pad-c">
+            <div class="top">
+              <div class="logo">
+                <div class="mk"></div>
+                <span class="nm">小课桌</span>
+                <span class="who">小宇 · 六年级</span>
+              </div>
+              <div class="pill-time"><span class="dot"></span>剩余 <strong>42:15</strong></div>
+            </div>
+
+            <div class="home-body">
+              <div class="home-left">
+                <div class="ringcard">
+                  <div class="ringwrap">
+                    <svg width="158" height="158" viewBox="0 0 158 158">
+                      <circle cx="79" cy="79" r="66" fill="none" stroke="#EFF1F7" stroke-width="12"/>
+                      <circle cx="79" cy="79" r="66" fill="none" stroke="#3B5BFF" stroke-width="12"
+                              stroke-linecap="round" stroke-dasharray="414.7" stroke-dashoffset="157.6"
+                              transform="rotate(-90 79 79)"/>
+                    </svg>
+                    <div class="center">
+                      <div class="big">2<span style="font-size:18px;color:#98A0B3;font-weight:600;">/3</span></div>
+                      <div class="cap">今日任务</div>
+                    </div>
+                  </div>
+                  <div class="foot">已完成 <b>2 项</b> · 还差 <b>8 道题</b></div>
+                  <div class="streak" style="margin-top:9px;">
+                    <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <div class="tipcard">
+                  完成后可解锁 <b>30 分钟</b> 自由使用时间。<br>今天已经连续达标 <b>3 天</b>，明天多 5 分钟。
+                </div>
+              </div>
+
+              <div class="home-right">
+                <div class="task">
+                  <div class="ic i1">▶</div>
+                  <div class="main">
+                    <div class="t1">知识点微课 · 分数除法</div>
+                    <div class="t2">已知一个数的几分之几，求这个数 · 4 分 20 秒</div>
+                    <div class="bar"><i style="width:100%"></i></div>
+                  </div>
+                  <div class="chipsm ok">已看完</div>
+                </div>
+
+                <div class="task">
+                  <div class="ic i2">✎</div>
+                  <div class="main">
+                    <div class="t1">今日练习 · 15 题</div>
+                    <div class="t2">分数除法应用题 · 已完成 7 题，正确率 86%</div>
+                    <div class="bar"><i class="o" style="width:47%"></i></div>
+                  </div>
+                  <div class="chipsm">进行中</div>
+                </div>
+
+                <div class="task">
+                  <div class="ic i3">↻</div>
+                  <div class="main">
+                    <div class="t1">错题重练 · 5 题</div>
+                    <div class="t2">昨天错在「单位 1 判断」，换 5 道变式再练</div>
+                    <div class="bar"><i class="j" style="width:0%"></i></div>
+                  </div>
+                  <div class="chipsm">待开始</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="home-bottom">
+              <div class="cta">继续第 8 题 →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 答题 -->
+    <div class="shot">
+      <div class="label"><span class="no">S-03</span><b>练习作答</b>· 左题右草稿，符合纸笔习惯</div>
+      <div class="fit pad" style="--s:0.56">
+        <div class="canvas">
+          <div class="pad-c quiz">
+            <div class="top">
+              <div style="font-size:14px;font-weight:600;">第 8 <span style="color:#98A0B3;font-weight:400;">/ 15 题</span></div>
+              <div class="segs">
+                <i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i>
+                <i class="done"></i><i class="done"></i><i class="done"></i>
+                <i class="now"></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="pill-time warn"><span class="dot"></span>剩余 <strong>12:38</strong></div>
+            </div>
+
+            <div class="qbody">
+              <div class="qleft">
+                <div>
+                  <span class="qtag">分数除法 · L2 熟练</span>
+                  <div class="qstem">
+                    一根绳子长 12 米，用去了它的 <em>3/4</em>。<br>
+                    用去了多少米？
+                  </div>
+                  <div class="ansbox">
+                    <div class="v">9</div>
+                    <div class="cur"></div>
+                    <div class="unit">米</div>
+                  </div>
+                  <div class="qhint"><span class="qi">?</span>想一想：把 12 米看作单位「1」，用去的是它的 3/4。</div>
+                </div>
+                <div class="qfoot">
+                  <div class="btn-ghost">提示</div>
+                  <div class="btn-ghost">跳过</div>
+                  <div class="btn-main">提交答案</div>
+                </div>
+              </div>
+
+              <div class="qright">
+                <div class="qh"><b>草稿纸</b><span>可以直接手写</span></div>
+                <div class="paper">
+                  <div class="hand">12 × 3/4<br>= 9</div>
+                  <div class="hint">用手指或触控笔书写，不计入排版</div>
+                </div>
+                <div class="keys">
+                  <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+                  <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+                  <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+                  <div class="key fn">/</div><div class="key">0</div><div class="key fn">⌫</div>
+                  <div class="key fn" style="grid-column:span 2;">单位</div>
+                  <div class="key enter">↵</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 锁定 -->
+    <div class="shot">
+      <div class="label"><span class="no">S-06</span><b>时间到 · 拦截页</b>· 学习额度耗尽且未达标</div>
+      <div class="fit pad" style="--s:0.56">
+        <div class="canvas">
+          <div class="lock-c">
+            <div class="lockbox">
+              <div class="lockicon">◔</div>
+              <h1>今天的学习时间用完了</h1>
+              <div class="s1">已用 60 分 00 秒 · 进度已自动保存</div>
+
+              <div class="lockstat">
+                <div><div class="k">完成题目</div><div class="v">7 / 15</div></div>
+                <div><div class="k">正确率</div><div class="v">86%</div></div>
+                <div><div class="k">还差</div><div class="v">8 题</div></div>
+              </div>
+
+              <div class="locktip">
+                今天的任务还差 8 道题，完成后才能解锁 <b style="color:#fff;">30 分钟</b> 自由时间。<br>
+                明天 04:00 会自动重置，已做的题不会丢。
+              </div>
+
+              <div class="lockbtn">请家长输入解锁码</div>
+              <div class="locklink">每次解锁会记入本周学习报告 · 查看今日报告 →</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 结算 -->
+    <div class="shot">
+      <div class="label"><span class="no">S-05</span><b>今日达标</b>· 解锁自由额度，退出学习模式</div>
+      <div class="fit pad" style="--s:0.56">
+        <div class="canvas">
+          <div class="done-c">
+            <div class="done-head">
+              <div class="badge">✓</div>
+              <div>
+                <h1>今日达标</h1>
+                <p>三项任务全部完成 · 用时 41 分 12 秒 · 连续达标第 4 天</p>
+              </div>
+            </div>
+
+            <div class="statrow">
+              <div class="stat"><div class="k">完成题量</div><div class="v">15<small>题</small></div></div>
+              <div class="stat"><div class="k">首次正确率</div><div class="v">87<small>%</small></div></div>
+              <div class="stat"><div class="k">掌握知识点</div><div class="v">3<small>个</small></div></div>
+            </div>
+
+            <div class="unlock">
+              <div class="l">
+                <div class="k">FREE TIME UNLOCKED</div>
+                <div class="v">30:00</div>
+                <div class="s">自由使用时间 · 用完后设备再次锁定</div>
+              </div>
+              <div class="b">开始使用 →</div>
+            </div>
+
+            <div class="nextrow">
+              <div class="ncard"><span class="d"></span><span class="t">明天推荐：<b>比的应用题</b>（基于今天错题）</span></div>
+              <div class="ncard"><span class="d" style="background:#3B5BFF"></span><span class="t">明天额度：<b>65 分钟</b>（连续达标 +5）</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ========== 家长端 ========== -->
+<section>
+  <h2><span class="n">02</span>家长端 · 两个关键页面</h2>
+  <p class="lead">家长端的设计约束是"睡前 3 分钟能搞定"。所有配置一屏可见，不做多级菜单。</p>
+
+  <div style="display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start;">
+
+    <div class="shot" style="width:300px;">
+      <div class="label"><span class="no">P-01</span><b>首页概览</b></div>
+      <div class="fit phone" style="--s:0.769">
+        <div class="canvas">
+          <div class="ph">
+            <div class="sbar"><span>21:14</span><span>5G ▪ ▪ ▪ ▮</span></div>
+            <div class="hd">
+              <div class="hi">晚上好</div>
+              <h1>小宇的平板</h1>
+            </div>
+
+            <div class="devcard">
+              <div class="devrow">
+                <div>
+                  <div class="devname">今日学习 42 分钟</div>
+                  <div class="devsub"><span class="online"></span>设备在线 · 学习模式中</div>
+                </div>
+                <div style="font-size:20px;">›</div>
+              </div>
+              <div class="bigtime"><span class="v">42</span><span class="u">/ 60 分钟</span></div>
+              <div class="tbar"><i style="width:70%"></i></div>
+              <div class="tfoot"><span>已用 70%</span><span>预计 21:52 用完</span></div>
+
+              <div class="acts">
+                <div class="act primary"><div class="i">＋</div><div class="t">加 10 分钟</div></div>
+                <div class="act"><div class="i">⊘</div><div class="t">立即锁定</div></div>
+                <div class="act"><div class="i">⚙</div><div class="t">改配额</div></div>
+              </div>
+            </div>
+
+            <div class="sec"><span class="t">本周完成情况</span><span class="m">5 / 7 天达标</span></div>
+            <div class="week">
+              <div class="wd"><div class="b done" style="height:64px"><i style="height:82%"></i></div><div class="l">一</div></div>
+              <div class="wd"><div class="b done" style="height:64px"><i style="height:100%"></i></div><div class="l">二</div></div>
+              <div class="wd"><div class="b done" style="height:64px"><i style="height:64%"></i></div><div class="l">三</div></div>
+              <div class="wd"><div class="b done" style="height:64px"><i style="height:95%"></i></div><div class="l">四</div></div>
+              <div class="wd"><div class="b done" style="height:64px"><i style="height:71%"></i></div><div class="l">五</div></div>
+              <div class="wd"><div class="b miss" style="height:64px"><i style="height:28%"></i></div><div class="l">六</div></div>
+              <div class="wd"><div class="b" style="height:64px"><i style="height:8%;background:#C9D0E2"></i></div><div class="l">日</div></div>
+            </div>
+
+            <div class="sec"><span class="t">需要关注</span><span class="m">查看全部</span></div>
+            <div class="setcard" style="margin-top:10px;">
+              <div style="font-size:12px;color:#5A6377;line-height:1.8;">
+                周六未完成任务，装置被锁定 <b>2 次</b>。<br>
+                薄弱知识点：<b>单位 1 的判断</b>（错 3 题）。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot" style="width:300px;">
+      <div class="label"><span class="no">P-02</span><b>配额设置</b></div>
+      <div class="fit phone" style="--s:0.769">
+        <div class="canvas">
+          <div class="ph">
+            <div class="sbar"><span>21:16</span><span>5G ▪ ▪ ▪ ▮</span></div>
+            <div class="nav"><span class="bk">‹</span>学习配额</div>
+
+            <div class="tabs"><div class="on">工作日</div><div>周末</div></div>
+
+            <div class="setcard">
+              <div class="setlab"><span class="k">每日总时长</span><span class="v">60<small>分钟</small></span></div>
+              <div class="slider"><div class="fill"></div><div class="knob"></div></div>
+              <div class="ticks"><span>30</span><span>60</span><span>90</span><span>120</span></div>
+              <div class="split">
+                <i style="width:25%;background:#3B5BFF"></i>
+                <i style="width:58%;background:#FF7A45"></i>
+                <i style="width:17%;background:#12A87A"></i>
+              </div>
+              <div class="legend">
+                <span><i style="background:#3B5BFF"></i>微课 15 分</span>
+                <span><i style="background:#FF7A45"></i>练习 35 分</span>
+                <span><i style="background:#12A87A"></i>错题 10 分</span>
+              </div>
+            </div>
+
+            <div class="setcard">
+              <div class="rowset">
+                <div class="k">强制休息<small>连续学习后锁屏休息</small></div>
+                <div class="switch"></div>
+              </div>
+              <div class="rowset">
+                <div class="k">正确率要求<small>低于此值不算完成</small></div>
+                <div style="font-size:13px;font-weight:600;color:#3B5BFF">70% ›</div>
+              </div>
+              <div class="rowset">
+                <div class="k">达标奖励<small>解锁自由使用时间</small></div>
+                <div style="font-size:13px;font-weight:600;color:#3B5BFF">30 分钟 ›</div>
+              </div>
+              <div class="rowset">
+                <div class="k">未完成扣减<small>次日减少学习额度</small></div>
+                <div class="switch"></div>
+              </div>
+            </div>
+
+            <div class="setcard" style="background:#FFF6E3;border-color:#F5DFB0;">
+              <div style="font-size:11.5px;color:#8A5A00;line-height:1.75;">
+                当前设置下，孩子每天最多使用平板 <b>90 分钟</b>（含 30 分钟自由时间）。
+              </div>
+            </div>
+
+            <div class="save">保存并同步到设备</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-width:280px;">
+      <h2 style="font-size:17px;margin-bottom:14px;">设计说明</h2>
+      <table>
+        <tr><td style="width:34%"><b>为什么用环</b></td><td>六年级孩子对"百分比"已有概念，环形进度比数字列表更快建立"还差多少"的直觉。</td></tr>
+        <tr><td><b>为什么时间在右上</b></td><td>符合从左到右的阅读终点，且不与任务标题争夺注意力；最后 10 分钟才变色，避免持续焦虑。</td></tr>
+        <tr><td><b>为什么锁定页用深色</b></td><td>深色是"停止"的视觉语义，与学习区的浅色形成明确边界；同时降低孩子停留刷屏的意愿。</td></tr>
+        <tr><td><b>为什么不给"再来 5 分钟"</b></td><td>避免把管控变成谈判。加时只能由家长发起，孩子端不出现自助入口。</td></tr>
+        <tr><td><b>家长端为何单列"需要关注"</b></td><td>家长真正需要的是"我该做什么"，不是数据。这里直接给出薄弱点与下一步动作。</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 规范 ========== -->
+<section>
+  <h2><span class="n">03</span>设计规范</h2>
+  <p class="lead">一份可直接交给开发的 token 表。所有间距基于 4pt 栅格。</p>
+
+  <div class="specs" style="margin-bottom:26px;">
+    <div class="spec">
+      <div class="t">主色 · BRAND</div>
+      <div class="swatch">
+        <div class="sw" style="background:#3B5BFF"><span style="color:#fff">Primary</span></div>
+        <div class="nm">靛蓝 · 行动 / 进度</div><div class="hx">#3B5BFF</div>
+      </div>
+      <div class="swatch" style="margin-top:10px;">
+        <div class="sw" style="background:#EAEEFF"><span style="color:#3B5BFF">Soft</span></div>
+        <div class="nm">浅底 · 标签 / 提示</div><div class="hx">#EAEEFF</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div class="t">功能色 · SEMANTIC</div>
+      <div class="swatch">
+        <div class="sw" style="background:#12A87A"><span style="color:#fff">Jade</span></div>
+        <div class="nm">正确 / 达标</div><div class="hx">#12A87A</div>
+      </div>
+      <div class="swatch" style="margin-top:10px;">
+        <div class="sw" style="background:#FF7A45"><span style="color:#fff">Orange</span></div>
+        <div class="nm">进行中 / 待完成</div><div class="hx">#FF7A45</div>
+      </div>
+      <div class="swatch" style="margin-top:10px;">
+        <div class="sw" style="background:#E5484D"><span style="color:#fff">Red</span></div>
+        <div class="nm">错误 / 锁定（仅小面积）</div><div class="hx">#E5484D</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div class="t">中性色 · NEUTRAL</div>
+      <div class="swatch">
+        <div class="sw" style="background:#F4F6FB"><span style="color:#5A6377">BG</span></div>
+        <div class="nm">页面底色</div><div class="hx">#F4F6FB</div>
+      </div>
+      <div class="swatch" style="margin-top:10px;">
+        <div class="sw" style="background:#1A1E29"><span style="color:#fff">Ink</span></div>
+        <div class="nm">主文字</div><div class="hx">#1A1E29</div>
+      </div>
+      <div class="swatch" style="margin-top:10px;">
+        <div class="sw" style="background:#E7EAF2"><span style="color:#5A6377">Line</span></div>
+        <div class="nm">分隔线 / 描边</div><div class="hx">#E7EAF2</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div class="t">圆角 · RADIUS</div>
+      <div class="typerow"><span style="font-size:13px;">卡片</span><span class="r">18–20</span></div>
+      <div class="typerow"><span style="font-size:13px;">按钮</span><span class="r">12–16</span></div>
+      <div class="typerow"><span style="font-size:13px;">标签 / 胶囊</span><span class="r">999</span></div>
+      <div class="typerow"><span style="font-size:13px;">图标底板</span><span class="r">13</span></div>
+      <div style="margin-top:12px;font-size:11px;color:var(--b-ink-3);line-height:1.7;">阴影统一 <code style="font-family:monospace;color:#8FA0FF">0 6px 20px rgba(20,30,60,.06)</code>，不使用重投影。</div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:20%">层级</th><th style="width:14%">字号 / 行高</th><th style="width:12%">字重</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><b>Display</b></td><td>30–34 / 1.3</td><td>700</td><td>结算页标题、数字余额</td></tr>
+      <tr><td><b>Title</b></td><td>22 / 1.5</td><td>600</td><td>题干、页面标题</td></tr>
+      <tr><td><b>Subtitle</b></td><td>16 / 1.6</td><td>600</td><td>卡片标题、按钮</td></tr>
+      <tr><td><b>Body</b></td><td>14 / 1.7</td><td>400</td><td>说明文字、解析</td></tr>
+      <tr><td><b>Caption</b></td><td>12 / 1.5</td><td>400</td><td>辅助信息、时间戳</td></tr>
+      <tr><td><b>Micro</b></td><td>10.5 / 1.4</td><td>500</td><td>标签、徽标</td></tr>
+    </tbody>
+  </table>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px;">
+    <div class="spec" style="padding:20px 22px;">
+      <div class="t">组件 · 时间胶囊</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <span style="background:#fff;border:1px solid #E7EAF2;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:#1A1E29;display:inline-flex;gap:7px;align-items:center;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#12A87A;display:inline-block;"></span>剩余 42:15
+        </span>
+        <span style="background:#FFF6E3;border:1px solid #F5DFB0;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:#8A5A00;display:inline-flex;gap:7px;align-items:center;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#F0A020;display:inline-block;"></span>剩余 12:38
+        </span>
+        <span style="background:#FDECEC;border:1px solid #F7C9C9;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;color:#A6252A;display:inline-flex;gap:7px;align-items:center;">
+          <span style="width:7px;height:7px;border-radius:50%;background:#E5484D;display:inline-block;"></span>剩余 0:59
+        </span>
+      </div>
+      <div style="font-size:11px;color:var(--b-ink-3);margin-top:12px;">三档状态：正常（绿）→ 剩 10 分钟（琥珀）→ 剩 1 分钟（红，每秒呼吸）。</div>
+    </div>
+    <div class="spec" style="padding:20px 22px;">
+      <div class="t">组件 · 任务卡三态</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span style="background:#E4F6EF;color:#0B7A58;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;">已看完</span>
+        <span style="background:#F1F3F9;color:#5A6377;font-size:11px;padding:4px 10px;border-radius:999px;">进行中</span>
+        <span style="background:#F1F3F9;color:#98A0B3;font-size:11px;padding:4px 10px;border-radius:999px;">待开始</span>
+      </div>
+      <div style="font-size:11px;color:var(--b-ink-3);margin-top:12px;">状态只用色彩 + 文案，不用红点角标，避免制造紧迫感。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 流程 ========== -->
+<section>
+  <h2><span class="n">04</span>关键流程</h2>
+  <p class="lead">从开箱到每天使用，全程只有四步。任何额外步骤都会变成家长放弃的理由。</p>
+  <div class="flow">
+    <div class="fstep">
+      <div class="n">STEP 01</div>
+      <div class="t">开箱配置</div>
+      <div class="d">扫码绑定家长账号 → 设每日额度 → 选教材与单元。<br>目标 ≤ 3 分钟。</div>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fstep">
+      <div class="n">STEP 02</div>
+      <div class="t">每日任务</div>
+      <div class="d">开机直达任务页，微课 → 练习 → 错题。<br>全程锁定，不可切换应用。</div>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fstep">
+      <div class="n">STEP 03</div>
+      <div class="t">达标判定</div>
+      <div class="d">清单完成 + 正确率 ≥ 70% + 有效时长 ≥ 60%。<br>三项同时满足才解锁。</div>
+    </div>
+    <div class="farrow">→</div>
+    <div class="fstep">
+      <div class="n">STEP 04</div>
+      <div class="t">自由时间</div>
+      <div class="d">解锁 30 分钟自由使用，额度用尽再次锁定。<br>次日 04:00 重置。</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>小课桌 K6 · UI 设计稿 v1</span>
+  <span>配套文档：PRD.html</span>
+</footer>
+
+</div>
+
+<script>
+  // 按容器宽度等比缩放画布，保证任意屏幕下比例正确
+  function fitAll(){
+    document.querySelectorAll('.fit').forEach(function(fit){
+      var canvas = fit.querySelector('.canvas');
+      if(!canvas) return;
+      var base = fit.classList.contains('phone') ? 390 : 1024;
+      var s = fit.clientWidth / base;
+      canvas.style.setProperty('--s', s);
+      canvas.style.transform = 'scale(' + s + ')';
+    });
+  }
+  window.addEventListener('resize', fitAll);
+  fitAll();
+  document.fonts && document.fonts.ready.then(fitAll);
+</script>
+</body>
+</html>

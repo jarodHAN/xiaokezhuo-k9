@@ -1,0 +1,19 @@
+# 构建中间产物（43MB，含 137 个中间 apk/dex/zip/txt）
+k6-android/build/
+
+# 签名密钥：不入库。clone 后首次构建会自动生成新 keystore（签名会变，见 HANDOFF.md 第 9 节）
+k6-android/release/
+
+# 工作区私有数据（Agent 记忆/项目配置）
+.workbuddy/
+
+# 系统文件
+.DS_Store
+
+# 渲染中间产物（最终交付为 MP4/HTML，脚本可随时重新生成）
+outputs/animation/frames/
+outputs/animation/audio_full.wav
+outputs/animation/audio/*.wav
+
+# apksigner 校验文件
+*.idsig

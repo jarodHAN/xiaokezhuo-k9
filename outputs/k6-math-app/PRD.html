@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小课桌 K6 · 产品需求文档 PRD v0.9</title>
+<style>
+  :root{
+    --paper:#FBFAF7;
+    --paper-2:#F4F2EC;
+    --ink:#191B21;
+    --ink-2:#4A4F5C;
+    --ink-3:#7A8090;
+    --line:#E3DFD5;
+    --line-2:#CFC9BB;
+    --indigo:#2E4BCC;
+    --indigo-soft:#E8ECFB;
+    --clay:#C0552F;
+    --clay-soft:#FBEDE6;
+    --jade:#1C7357;
+    --jade-soft:#E4F2EC;
+    --amber:#A9720C;
+    --amber-soft:#FAF0D8;
+    --red:#A82A1E;
+    --red-soft:#FAE6E3;
+    --serif:"Songti SC","Source Han Serif SC","Noto Serif SC",Georgia,serif;
+    --sans:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:15px;line-height:1.85;
+    -webkit-font-smoothing:antialiased;
+    font-feature-settings:"palt" 1;
+  }
+  .shell{display:flex;align-items:flex-start;}
+  /* ---------- 侧栏 ---------- */
+  aside{
+    position:sticky;top:0;height:100vh;width:268px;flex:0 0 268px;
+    border-right:1px solid var(--line);background:#F7F5F0;
+    padding:30px 22px 40px;overflow-y:auto;
+  }
+  aside .brand{font-family:var(--serif);font-size:19px;letter-spacing:.04em;font-weight:700;}
+  aside .brand span{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--ink-3);font-weight:400;margin-top:6px;}
+  aside .meta{margin-top:16px;font-size:11.5px;color:var(--ink-3);line-height:1.9;border-top:1px solid var(--line);padding-top:12px;}
+  aside nav{margin-top:22px;}
+  aside nav a{
+    display:block;padding:5px 10px 5px 12px;margin-left:-12px;border-left:2px solid transparent;
+    color:var(--ink-2);text-decoration:none;font-size:13px;line-height:1.6;
+  }
+  aside nav a:hover{color:var(--indigo);background:var(--indigo-soft);border-left-color:var(--indigo);}
+  aside nav a .n{font-family:var(--serif);color:var(--ink-3);margin-right:8px;font-size:12px;}
+  aside .note{margin-top:26px;font-size:11px;color:var(--ink-3);border-top:1px solid var(--line);padding-top:12px;line-height:1.8;}
+  /* ---------- 正文 ---------- */
+  main{flex:1;min-width:0;padding:0 0 120px;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 56px;}
+  /* 封面 */
+  .cover{padding:82px 0 46px;border-bottom:1px solid var(--line);margin-bottom:8px;}
+  .kicker{font-size:11px;letter-spacing:.3em;color:var(--clay);font-weight:600;text-transform:uppercase;}
+  h1{font-family:var(--serif);font-size:42px;line-height:1.28;letter-spacing:.01em;margin:16px 0 0;font-weight:700;}
+  .sub{font-size:17px;color:var(--ink-2);margin-top:14px;line-height:1.75;max-width:680px;}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;}
+  .chip{
+    font-size:11.5px;padding:5px 12px;border:1px solid var(--line-2);border-radius:999px;
+    color:var(--ink-2);background:#fff;
+  }
+  .chip b{color:var(--ink);font-weight:600;}
+  /* 章节 */
+  section{padding-top:54px;}
+  h2{
+    font-family:var(--serif);font-size:25px;font-weight:700;margin:0 0 6px;letter-spacing:.01em;
+    display:flex;align-items:baseline;gap:12px;
+  }
+  h2 .idx{
+    font-size:11px;letter-spacing:.16em;color:#fff;background:var(--ink);
+    padding:2px 7px;border-radius:3px;font-family:var(--sans);font-weight:600;transform:translateY(-3px);
+  }
+  .lead{color:var(--ink-3);font-size:13.5px;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line);}
+  h3{font-size:16.5px;font-weight:600;margin:34px 0 10px;letter-spacing:.01em;}
+  h3::before{content:"";display:inline-block;width:6px;height:6px;background:var(--clay);margin-right:9px;transform:translateY(-2px);}
+  h4{font-size:14px;font-weight:600;margin:20px 0 6px;color:var(--ink);}
+  p{margin:10px 0;color:var(--ink-2);}
+  p.tight{margin:6px 0;}
+  strong{color:var(--ink);font-weight:600;}
+  ul,ol{margin:10px 0 10px 0;padding-left:22px;color:var(--ink-2);}
+  li{margin:5px 0;}
+  li::marker{color:var(--ink-3);}
+  a{color:var(--indigo);}
+  code{
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;
+    background:var(--paper-2);padding:1px 5px;border-radius:4px;color:var(--clay);
+  }
+  /* 组件 */
+  .callout{
+    border:1px solid var(--line);border-left:3px solid var(--indigo);
+    background:#fff;padding:16px 20px;margin:20px 0;border-radius:0 6px 6px 0;
+  }
+  .callout .t{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--indigo);margin-bottom:6px;}
+  .callout p{margin:4px 0;font-size:14px;}
+  .callout.risk{border-left-color:var(--red);}
+  .callout.risk .t{color:var(--red);}
+  .callout.warn{border-left-color:var(--amber);}
+  .callout.warn .t{color:var(--amber);}
+  .callout.ok{border-left-color:var(--jade);}
+  .callout.ok .t{color:var(--jade);}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:13px;line-height:1.6;}
+  th{
+    text-align:left;background:var(--paper-2);color:var(--ink);font-weight:600;
+    padding:9px 12px;border-bottom:1px solid var(--line-2);font-size:12.5px;letter-spacing:.02em;
+  }
+  td{padding:9px 12px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top;}
+  tr:hover td{background:#FDFCF9;}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:3px;font-weight:600;letter-spacing:.04em;line-height:1.7;}
+  .p0{background:var(--red-soft);color:var(--red);}
+  .p1{background:var(--amber-soft);color:var(--amber);}
+  .p2{background:#EDEDEA;color:var(--ink-3);}
+  .yes{color:var(--jade);font-weight:700;}
+  .part{color:var(--amber);font-weight:700;}
+  .no{color:var(--red);font-weight:600;}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0;}
+  .kpi{border:1px solid var(--line);background:#fff;padding:16px 18px;border-radius:6px;}
+  .kpi .v{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--ink);line-height:1.2;}
+  .kpi .v small{font-size:13px;font-weight:400;color:var(--ink-3);margin-left:2px;}
+  .kpi .l{font-size:11.5px;color:var(--ink-3);margin-top:4px;letter-spacing:.04em;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .card{border:1px solid var(--line);background:#fff;border-radius:6px;padding:16px 18px;}
+  .card .h{font-weight:600;font-size:13.5px;margin-bottom:6px;color:var(--ink);}
+  .card p{font-size:13px;margin:4px 0;}
+  .card.bad{border-top:2px solid var(--red);}
+  .card.good{border-top:2px solid var(--jade);}
+  .quote{font-family:var(--serif);font-size:17px;line-height:1.9;color:var(--ink);border-left:2px solid var(--line-2);padding-left:18px;margin:22px 0;}
+  .docref{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    border:1px solid var(--line-2);background:#fff;padding:14px 18px;border-radius:6px;margin:20px 0;text-decoration:none;
+  }
+  .docref:hover{border-color:var(--indigo);background:var(--indigo-soft);}
+  .docref .n{font-size:14px;color:var(--ink);font-weight:600;}
+  .docref .d{font-size:12px;color:var(--ink-3);}
+  .docref .ar{color:var(--indigo);font-size:18px;}
+  .wire{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;margin:18px 0;}
+  .wire svg{display:block;width:100%;height:auto;}
+  .cap{font-size:11.5px;color:var(--ink-3);text-align:center;margin-top:6px;}
+  .foot{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;}
+  @media (max-width:1080px){
+    aside{display:none;}
+    .wrap{padding:0 26px;}
+    h1{font-size:31px;}
+    .kpis{grid-template-columns:1fr;}
+    .two{grid-template-columns:1fr;}
+  }
+  @media print{
+    @page{size:A4;margin:16mm 14mm 18mm;}
+    aside{display:none;}
+    .shell{display:block;}
+    main{padding:0;}
+    .wrap{max-width:none;padding:0;}
+    body{font-size:10.5pt;background:#fff;line-height:1.75;}
+    h1{font-size:30pt;}
+    section{padding-top:20px;}
+    h2{page-break-after:avoid;}
+    h3,h4{page-break-after:avoid;}
+    table{page-break-inside:auto;}
+    tr{page-break-inside:avoid;}
+    .callout,.kpi,.card,.wire{page-break-inside:avoid;}
+    .cover{padding:40px 0 28px;}
+    a{color:inherit;text-decoration:none;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">小课桌 K6<span>PRD · PRODUCT REQUIREMENT</span></div>
+  <div class="meta">
+    版本 v0.9（评审稿）<br>
+    日期 2026-11-30<br>
+    平台 Android 平板<br>
+    状态 待立项评审
+  </div>
+  <nav>
+    <a href="#s0"><span class="n">00</span>一页结论</a>
+    <a href="#s1"><span class="n">01</span>背景与问题定义</a>
+    <a href="#s2"><span class="n">02</span>用户与场景</a>
+    <a href="#s3"><span class="n">03</span>内容体系</a>
+    <a href="#s4"><span class="n">04</span>功能需求清单</a>
+    <a href="#s5"><span class="n">05</span>时长管控机制</a>
+    <a href="#s6"><span class="n">06</span>可行性评估</a>
+    <a href="#s7"><span class="n">07</span>界面与交互</a>
+    <a href="#s8"><span class="n">08</span>非功能与合规</a>
+    <a href="#s9"><span class="n">09</span>指标与埋点</a>
+    <a href="#s10"><span class="n">10</span>里程碑与资源</a>
+    <a href="#s11"><span class="n">11</span>风险与待决策</a>
+    <a href="#s12"><span class="n">12</span>附录</a>
+  </nav>
+  <div class="note">
+    配套文件：<br>
+    <b>UI-设计稿-v1.html</b><br>
+    界面视觉与设计规范
+  </div>
+</aside>
+
+<main>
+<div class="wrap">
+
+<!-- ============ 封面 ============ -->
+<header class="cover">
+  <div class="kicker">Product Requirement Document</div>
+  <h1>小课桌 K6<br>六年级数学练习与设备时长管控</h1>
+  <p class="sub">
+    一个把「Pad 的使用权」和「今天的数学任务」绑在一起的 Android 平板应用：学生完成微课与练习，才能获得相应的使用时长；
+    任务未完成时，应用无法退出、无法切到其他软件，关机重启也不会返还已消耗的额度。
+  </p>
+  <div class="cover-meta">
+    <span class="chip">学段 <b>小学六年级</b></span>
+    <span class="chip">教材 <b>北京 · 人教版为主</b></span>
+    <span class="chip">形态 <b>学生端 + 家长端 + DPC</b></span>
+    <span class="chip">核心难度 <b>设备级锁定</b></span>
+  </div>
+</header>
+
+<!-- ============ 00 一页结论 ============ -->
+<section id="s0">
+  <h2><span class="idx">00</span>一页结论</h2>
+  <p class="lead">给决策者看的四段话，后面所有章节都是这四段话的展开与证据。</p>
+
+  <div class="callout">
+    <div class="t">结论 1 · 产品</div>
+    <p>产品不是"题库 App"，而是<b>一台被任务约束的学习设备</b>。核心资产是「任务—时长—设备」三者的闭环，题库只是燃料。因此功能优先级是：管控层 &gt; 内容层 &gt; 激励层。</p>
+  </div>
+
+  <div class="callout risk">
+    <div class="t">结论 2 · 技术上能做到什么、做不到什么</div>
+    <p>你要求的「不可退出、不可切应用、重启不恢复时长」，<b>普通安装一个 APK 是做不到的</b>。必须让应用取得 <b>设备所有者（Device Owner）</b> 权限，进入 Lock Task 模式并把自身设为默认桌面，才能达成约 <b>95%</b> 的管控强度。</p>
+    <p>剩下 5%（recovery 模式刷机、恢复出厂、拆机换存储）属于<b>硬件与系统层</b>，只能通过商用 MDM、定制 ROM 或与平板厂商合作解决，软件公司无法单方面保证。</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="t">结论 3 · 成本与门槛</div>
+    <p>Device Owner 需要<b>一次性人工配置</b>（新机或恢复出厂后通过 ADB / 二维码 / 厂商入口下发），意味着产品要么随硬件一起卖（预装 + 预配置），要么提供"家长按引导完成 3 步配置"的开箱流程。<b>这是本项目最大的商业约束，比技术本身更难。</b></p>
+  </div>
+
+  <div class="callout ok">
+    <div class="t">结论 4 · 建议路线</div>
+    <p>第一期做 <b>Android 平板 + Device Owner + Lock Task</b> 的自有设备方案（可统一采购 2–3 款国产平板做适配），把"不可绕过"作为卖点写进验收；把 MDM/定制 ROM 列入第二期，视试点数据决定是否投入。</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="v">95<small>%</small></div><div class="l">Device Owner 方案管控强度</div></div>
+    <div class="kpi"><div class="v">1,200<small>题</small></div><div class="l">MVP 首发题库量</div></div>
+    <div class="kpi"><div class="v">10<small>周</small></div><div class="l">MVP 开发周期（含 PoC）</div></div>
+  </div>
+</section>
+
+<!-- ============ 01 背景 ============ -->
+<section id="s1">
+  <h2><span class="idx">01</span>背景与问题定义</h2>
+  <p class="lead">先承认一件事：家长买的不是 Pad，是"孩子能安静学习一小时"的确定性。现在的 Pad 提供不了这种确定性。</p>
+
+  <h3>1.1 现状与痛点</h3>
+  <table>
+    <thead><tr><th style="width:22%">角色</th><th>真实痛点</th><th style="width:30%">现有方案为什么没解决</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>家长</b></td>
+        <td>说好 30 分钟，实际两小时；中途切去短视频、游戏；作业没写完先玩；讲道理无效、发火伤感情。</td>
+        <td>系统"儿童模式"只能限 App、不能限"任务完成度"；定时器可被孩子关机重置。</td>
+      </tr>
+      <tr>
+        <td><b>学生</b></td>
+        <td>练习册枯燥、反馈慢；错题不知道为什么错；不知道自己"还剩多久能玩"。</td>
+        <td>题库类 App 只判对错，不给过程反馈；没有时间透明度，容易焦虑或拖延。</td>
+      </tr>
+      <tr>
+        <td><b>家长（第二层）</b></td>
+        <td>不知道孩子哪里薄弱，只能看分数。</td>
+        <td>缺少按知识点粒度的掌握度画像。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>1.2 产品定位</h3>
+  <p class="quote">用「今天必须完成的数学任务」兑换「今天可以使用的 Pad 时长」。任务未完成，设备就是一本书。</p>
+  <p>一句话定义：<b>面向小学六年级的、任务驱动的学习型设备管控应用</b>。它以数学练习为载体，以设备锁定为约束，以家长可控为边界。</p>
+
+  <h3>1.3 目标与非目标</h3>
+  <div class="two">
+    <div class="card good">
+      <div class="h">本期目标</div>
+      <p>· 每日任务闭环：任务下发 → 完成 → 解锁时长 → 报告回流</p>
+      <p>· 设备级锁定：不可退出、不可切应用、重启后自动回前台</p>
+      <p>· 时长账本可信：改时间、重启、清数据均不能"充值"</p>
+      <p>· 家长 3 分钟内完成配置与日常管理</p>
+    </div>
+    <div class="card bad">
+      <div class="h">明确不做</div>
+      <p>· 不做社交、排行榜、班级 PK（避免新的沉迷入口）</p>
+      <p>· 不做直播课、不做真人答疑</p>
+      <p>· 不做全学科（先做数学单科打透）</p>
+      <p>· 不做"监控孩子屏幕内容"的隐私越界功能</p>
+    </div>
+  </div>
+
+  <h3>1.4 成功标准（立项即背的 4 个数）</h3>
+  <table>
+    <thead><tr><th>指标</th><th>定义</th><th>MVP 目标</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>任务完成率</td><td>当日任务全部达标的活跃设备 / 当日活跃设备</td><td class="num">≥ 70%</td><td>产品价值的唯一硬指标</td></tr>
+      <tr><td>周留存（家长）</td><td>连续 4 周每周至少打开家长端 3 次</td><td class="num">≥ 45%</td><td>家长不用 = 产品死亡</td></tr>
+      <tr><td>绕过成功率</td><td>学生成功脱离学习模式的次数 / 尝试次数</td><td class="num">= 0</td><td>在受管控设备上必须为 0</td></tr>
+      <tr><td>日均有效学习时长</td><td>计入账本的前台学习分钟数</td><td class="num">25–40 min</td><td>低于 15 min 说明任务过重</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 02 用户 ============ -->
+<section id="s2">
+  <h2><span class="idx">02</span>用户与场景</h2>
+  <p class="lead">三类用户，三种权力关系：学生被执行，家长配置规则，老师（可选）下发任务。</p>
+
+  <h3>2.1 用户画像</h3>
+  <table>
+    <thead><tr><th style="width:14%">角色</th><th style="width:26%">特征</th><th>核心诉求</th><th style="width:22%">使用频率</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>学生 · 小宇</b><br><span style="font-size:12px;color:var(--ink-3)">11 岁 六年级</span></td>
+        <td>注意力 15–20 分钟；对"还剩多久"极敏感；会尝试找漏洞（这是正常的，不是道德问题）。</td>
+        <td>快点做完、别太难、知道还剩多少时间、错了要知道为什么。</td>
+        <td>每日 1–2 次</td>
+      </tr>
+      <tr>
+        <td><b>家长 · 妈妈</b><br><span style="font-size:12px;color:var(--ink-3)">38 岁 双职工</span></td>
+        <td>晚上 8 点后有时间管；不懂教学法；怕伤亲子关系；希望"有据可依"而不是靠吼。</td>
+        <td>看得见进度、能一键加时/锁死、规则说清楚、别太麻烦。</td>
+        <td>每日 1 次，周末配置</td>
+      </tr>
+      <tr>
+        <td><b>老师（P2）</b></td>
+        <td>班级 40 人；已有校本作业本，不愿增加负担。</td>
+        <td>能布置、能看班级掌握度、不增加批改量。</td>
+        <td>每周 1–3 次</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 关键场景（按发生顺序）</h3>
+  <table>
+    <thead><tr><th style="width:8%">编号</th><th style="width:26%">场景</th><th>流程与关键设计点</th></tr></thead>
+    <tbody>
+      <tr><td class="num">SC-1</td><td>首次开箱</td><td>家长扫码绑定 → 设置每日额度（默认 60 min）→ 选教材版本与进度 → 设备进入学习模式。<b>全程 ≤ 3 分钟，不出现"Device Owner""ADB"等术语。</b></td></tr>
+      <tr><td class="num">SC-2</td><td>每天放学开机</td><td>开机直接停在「今日任务」页，显示剩余可用 60:00 与三项任务。<b>不出现桌面、不出现通知栏。</b></td></tr>
+      <tr><td class="num">SC-3</td><td>做题中途想玩</td><td>按 Home / 返回 / 上滑 → 无效，页面轻微震动并提示"完成今日任务后可解锁"。连续 3 次 → 记录行为并通知家长（可配置）。</td></tr>
+      <tr><td class="num">SC-4</td><td>任务完成</td><td>三项达标 → 结算页 → 解锁「自由使用」额度（默认 30 min），此时设备恢复为普通平板；额度用尽再次锁定。</td></tr>
+      <tr><td class="num">SC-5</td><td>未完成就想关机</td><td>重启后回到同一页面，剩余额度不变（已消耗不返还）。连续未完成 → 次日额度扣减。</td></tr>
+      <tr><td class="num">SC-6</td><td>家长要临时加时</td><td>家长端点"加 15 分钟"→ 学生端弹出 6 位动态码输入框（或家长端远程直推）。<b>必须有审计记录。</b></td></tr>
+      <tr><td class="num">SC-7</td><td>断网</td><td>完全离线可完成当日任务与结算，账本本地签名保存，联网后补传。<b>不允许"断网就解锁"。</b></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="t">设计原则 · 对抗但不敌视</div>
+    <p>孩子尝试绕过是产品必须预设的行为，不是需要道德批判的行为。所有拦截文案都不指责（"今天的任务还没完成"而不是"你怎么又想玩"），并且<b>永远给出下一步该做什么</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 03 内容 ============ -->
+<section id="s3">
+  <h2><span class="idx">03</span>内容体系：北京六年级数学</h2>
+  <p class="lead">内容决定留存，管控决定付费。这一章只解决"题从哪来、怎么分级、怎么保证不出错"。</p>
+
+  <h3>3.1 教材口径</h3>
+  <p>北京市各区教材版本不统一，需在开箱时由家长选择，题库按版本做<b>知识点映射层</b>而非复制三套题：</p>
+  <table>
+    <thead><tr><th style="width:20%">版本</th><th style="width:26%">使用范围（示例）</th><th>差异处理</th></tr></thead>
+    <tbody>
+      <tr><td><b>人教版</b></td><td>北京多数区县，主流</td><td>基准知识树，题目按人教目录组织</td></tr>
+      <tr><td><b>北师大版</b></td><td>部分区县</td><td>单元顺序不同（如"圆"在前、"比"在后），用映射表重排，题目共用</td></tr>
+      <tr><td><b>北京版</b></td><td>部分区县</td><td>个别单元表述差异，补充 10% 专属题</td></tr>
+    </tbody>
+  </table>
+  <p class="tight" style="font-size:13px;color:var(--ink-3)">落地要求：知识树 → 单元 → 课时 → 知识点（三级），每个知识点绑定 3–8 道不同难度题；单元与知识点命名以人教目录为准，其余版本做别名。</p>
+
+  <h3>3.2 六年级知识地图（人教版口径）</h3>
+  <table>
+    <thead><tr><th style="width:10%">学期</th><th style="width:22%">单元</th><th>核心知识点</th><th style="width:22%">易错与教学提示</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4"><b>上册</b></td><td>分数乘法</td><td>分数×整数、分数×分数、倒数、求一个数的几分之几、连续求一个数的几分之几</td><td>约分时机；"是谁的几分之几"单位 1 判断</td></tr>
+      <tr><td>位置与方向（二）</td><td>用方向和距离确定位置、路线图描述</td><td>角度基准（北偏东 vs 东偏北）；比例尺混用</td></tr>
+      <tr><td>分数除法</td><td>倒数、分数÷整数、整数÷分数、分数÷分数、已知一个数的几分之几求这个数</td><td>"除以一个数等于乘倒数"的算理；比与除法混淆</td></tr>
+      <tr><td>比 / 圆 / 百分数（一）</td><td>比的意义与化简、按比分配；圆的周长与面积、圆环、扇形；百分数与分数小数互化、求百分率</td><td>π 取值与单位；半径直径混淆；百分率超过 100% 的合理性判断</td></tr>
+      <tr><td rowspan="4"><b>下册</b></td><td>负数</td><td>正负数意义、数轴、比较大小</td><td>"0 既不是正数也不是负数"；温差计算</td></tr>
+      <tr><td>圆柱与圆锥</td><td>圆柱侧面积/表面积/体积、圆锥体积、等底等高关系</td><td>侧面积展开图；1/3 的遗漏；单位换算（cm³/L）</td></tr>
+      <tr><td>比例</td><td>比例的意义与基本性质、解比例、正比例与反比例、比例尺、图形放大缩小</td><td>正反比例判断；比例尺单位统一</td></tr>
+      <tr><td>数学广角 · 鸽巢问题 / 整理复习</td><td>抽屉原理、六年知识串联</td><td>建模语言表达；综合应用题拆解</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 题型与难度分级</h3>
+  <div class="two">
+    <div>
+      <h4>题型矩阵（8 类，MVP 全支持）</h4>
+      <ul>
+        <li>口算 / 直接写得数（限时 30 秒/组）</li>
+        <li>竖式与脱式计算（分步判题）</li>
+        <li>解方程 / 解比例</li>
+        <li>填空、选择、判断</li>
+        <li>应用题（含图文、表格信息题）</li>
+        <li>图形操作（画圆、作高、涂色面积）</li>
+        <li>单位换算与量的估计</li>
+        <li>开放题 / 说理题（P1，人工或 AI 辅助判）</li>
+      </ul>
+    </div>
+    <div>
+      <h4>难度分级（L1–L4）</h4>
+      <ul>
+        <li><b>L1 基础</b>：单点知识直接套用，正确率目标 ≥ 90%</li>
+        <li><b>L2 熟练</b>：两步运算或单一情境，目标 ≥ 80%</li>
+        <li><b>L3 应用</b>：多知识点组合、真实情境，目标 ≥ 65%</li>
+        <li><b>L4 拓展</b>：竞赛边缘、说理与建模，目标 ≥ 40%（不计入完成阈值）</li>
+      </ul>
+      <p style="font-size:12.5px;color:var(--ink-3)">日常任务只出 L1–L3；L4 作为"额外挑战"给学有余力的学生，不占用额度、不产生惩罚。</p>
+    </div>
+  </div>
+
+  <h3>3.4 题目数据结构</h3>
+  <p>每题必须结构化，否则无法做错因分析与变式推荐：</p>
+  <table>
+    <thead><tr><th style="width:22%">字段</th><th style="width:18%">类型</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>id / version</td><td>string</td><td>题号 + 版本号，修订不覆盖历史作答</td></tr>
+      <tr><td>kp_path</td><td>array</td><td>知识路径，如 <code>六上/分数除法/已知一个数的几分之几</code></td></tr>
+      <tr><td>type / level</td><td>enum</td><td>8 类题型 × L1–L4</td></tr>
+      <tr><td>stem</td><td>rich</td><td>题干，支持公式（LaTeX 子集）、图片、表格</td></tr>
+      <tr><td>answer / accept</td><td>array</td><td>标准答案 + 可接受等价形式（如 0.5 / 1/2 / 二分之一）</td></tr>
+      <tr><td>steps</td><td>array</td><td>分步判题规则（用于脱式、解方程）</td></tr>
+      <tr><td>solution</td><td>rich</td><td>解析：思路 → 步骤 → 结论，配易错提醒</td></tr>
+      <tr><td>pitfall</td><td>array</td><td>典型错误选项与对应错因标签（用于错题归因）</td></tr>
+      <tr><td>source / copyright</td><td>string</td><td>来源与版权状态（自研 / 授权 / 公版改编）</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout risk">
+    <div class="t">内容风险提示</div>
+    <p>题库版权是本项目最容易被低估的雷。市面上"真题汇编"多数不可商用。建议：<b>全部自研或改编自公版教材例题</b>，教研产出 + 双人复核 + 20 名学生实测（正确率与歧义率），单题成本约 25–40 元，1,200 题预算约 3.5–5 万元。</p>
+  </div>
+</section>
+
+<!-- ============ 04 功能 ============ -->
+<section id="s4">
+  <h2><span class="idx">04</span>功能需求清单</h2>
+  <p class="lead">按端拆分，每条标注优先级与验收要点。P0 = MVP 必须；P1 = 二期；P2 = 观察后决定。</p>
+
+  <h3>4.1 学生端（FR-S）</h3>
+  <table>
+    <thead><tr><th style="width:8%">编号</th><th style="width:20%">功能</th><th>规则与描述</th><th style="width:9%">优先级</th></tr></thead>
+    <tbody>
+      <tr><td class="num">S-01</td><td>今日任务页</td><td>展示三项任务（微课 / 练习 / 错题重练）、每项进度、剩余可用时长；进入 App 默认落地页，不可跳过。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-02</td><td>知识点微课</td><td>3–5 分钟图文 + 动画讲解，含 1 道"看懂了吗"即时检测；播放完成才计入时长。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-03</td><td>练习作答</td><td>支持手写草稿区（Canvas）、数字键盘、分步判题；答完即时反馈（对/错 + 一句提示），不直接给答案。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-04</td><td>错题本</td><td>自动收录错题，按知识点聚类；提供"变式重练"（同知识点、换情境），连对 2 次标记为已掌握。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-05</td><td>结算与解锁页</td><td>任务达标后展示：用时、正确率、掌握知识点、解锁的自由时长；未达标展示差距与"再练 5 题即可达标"。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-06</td><td>时间胶囊</td><td>全局常驻显示剩余时长，最后 10/5/1 分钟三段提醒；暂停时显示"计时已暂停"。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">S-07</td><td>学习报告</td><td>周维度：知识点掌握雷达、错因分布、用时趋势。</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td class="num">S-08</td><td>激励体系</td><td>本地积分与勋章（连续达标、错题清零、口算提速）；<b>不做公开榜</b>。</td><td><span class="tag p1">P1</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.2 家长端（FR-P）</h3>
+  <table>
+    <thead><tr><th style="width:8%">编号</th><th style="width:20%">功能</th><th>规则与描述</th><th style="width:9%">优先级</th></tr></thead>
+    <tbody>
+      <tr><td class="num">P-01</td><td>绑定与开箱</td><td>手机号 + 验证码注册；扫学生端二维码完成设备绑定；绑定后自动下发默认策略。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">P-02</td><td>配额设置</td><td>每日总时长（30–120 min，步进 5）、三段结构占比、工作日/周末两套模板、强制休息间隔（默认 25+5）。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">P-03</td><td>任务模板</td><td>选教材版本与当前单元；设定每日题量（默认 15 题）与正确率阈值（默认 70%）；可一键"跟随学校进度"。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">P-04</td><td>实时用量</td><td>今日已用/剩余、当前在做什么、最近一次拦截记录；数据延迟 ≤ 30 秒。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">P-05</td><td>临时加时 / 一键锁定</td><td>加时 5/10/15 min，或立即锁定设备（学生端即时生效）；操作留痕。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">P-06</td><td>周报</td><td>每周日晚推送：完成率、薄弱知识点、建议下周题量。</td><td><span class="tag p1">P1</span></td></tr>
+      <tr><td class="num">P-07</td><td>多设备/多孩</td><td>一个账号绑定 ≤ 3 台设备、≤ 3 个孩子。</td><td><span class="tag p2">P2</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.3 管控与守护（FR-G）— 本产品的技术核心</h3>
+  <table>
+    <thead><tr><th style="width:8%">编号</th><th style="width:20%">功能</th><th>规则与描述</th><th style="width:9%">优先级</th></tr></thead>
+    <tbody>
+      <tr><td class="num">G-01</td><td>学习模式常驻</td><td>进入 Lock Task：屏蔽 Home / 最近任务 / 状态栏 / 通知 / 分屏 / 悬浮窗；仅允许本应用与系统必需组件。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-02</td><td>默认桌面接管</td><td>将本应用设为 persistent preferred launcher，开机直接进入，桌面不可达。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-03</td><td>时长账本</td><td>本地加密账本 + 服务端对账；15 秒一次落盘，关键事件立即落盘。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-04</td><td>完成判定</td><td>三项任务全部达标才解锁；判定规则见 5.4，必须服务端可复算。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-05</td><td>防篡改</td><td>检测系统时间回拨、账本被删/被改、应用被卸载、安全模式启动；命中即进入"待校验"锁屏。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-06</td><td>家长码</td><td>TOTP 6 位动态码（30 秒刷新），用于紧急退出、加时、恢复；离线可用（基于共享密钥 + 时间窗）。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-07</td><td>防卸载 / 防停用</td><td>Device Owner 下禁止卸载、禁止清除数据、禁止强制停止。</td><td><span class="tag p0">P0</span></td></tr>
+      <tr><td class="num">G-08</td><td>健康自检</td><td>每日检测：DO 是否仍持有、悬浮窗/无障碍是否被关、电量优化是否被重置；异常推送家长。</td><td><span class="tag p1">P1</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>4.4 管理后台（FR-A，P1）</h3>
+  <ul>
+    <li>题库管理：导入、审核、版本、下架；知识点覆盖率看板。</li>
+    <li>策略模板：按年级/设备型号下发默认配额，支持灰度。</li>
+    <li>设备运维：DO 状态、在线率、异常设备清单、远程重新锁定。</li>
+    <li>数据看板：完成率、留存、拦截事件分布、内容质量（题目正确率异常预警）。</li>
+  </ul>
+</section>
+
+<!-- ============ 05 管控机制 ============ -->
+<section id="s5">
+  <h2><span class="idx">05</span>时长管控机制设计</h2>
+  <p class="lead">这一段是产品的"发动机"。核心命题只有一个：<b>如何让时间无法被孩子单方面退回。</b></p>
+
+  <h3>5.1 设计原则</h3>
+  <ol>
+    <li><b>任务优先于时长</b>：时长不是"送的"，是"挣的"。没有完成任务，给再多时间也不解锁。</li>
+    <li><b>账本可审计</b>：每一次加减都有记录、有来源、有签名，事后能复盘"为什么今天只剩 12 分钟"。</li>
+    <li><b>失败可解释</b>：拦截时必须告诉学生"还差什么"，而不是一句"时间到了"。</li>
+    <li><b>不静默惩罚</b>：扣减额度必须当天告知，不能第二天突然变少。</li>
+    <li><b>家长是唯一的破例者</b>：只有家长码/家长端能突破规则，且留痕。</li>
+  </ol>
+
+  <h3>5.2 配额模型</h3>
+  <p>日额度 <code>D</code> 由家长设定，默认 60 分钟，按任务结构切分：</p>
+  <table>
+    <thead><tr><th>组成</th><th style="width:14%">默认占比</th><th style="width:16%">默认时长</th><th>解锁条件</th></tr></thead>
+    <tbody>
+      <tr><td>微课额度</td><td class="num">25%</td><td class="num">15 min</td><td>观看完当日知识点微课 + 完成即时检测</td></tr>
+      <tr><td>练习额度</td><td class="num">58%</td><td class="num">35 min</td><td>完成当日题量且正确率 ≥ 阈值</td></tr>
+      <tr><td>错题额度</td><td class="num">17%</td><td class="num">10 min</td><td>错题本当日清零（或连对 2 次变式）</td></tr>
+      <tr><td><b>自由额度</b></td><td>—</td><td class="num">30 min</td><td>三项全达标后额外解锁，可自由使用平板（此时退出学习模式）</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--ink-3)">说明：前 60 分钟是"学习时间"，必须用于学习；30 分钟是"奖励时间"，可自由支配。两者账户独立，学习额度不能挪用到娱乐。</p>
+
+  <h3>5.3 计时引擎</h3>
+  <table>
+    <thead><tr><th style="width:26%">规则</th><th>定义</th></tr></thead>
+    <tbody>
+      <tr><td>计入条件</td><td>应用在前台 <b>且</b> 屏幕点亮 <b>且</b> 未处于暂停态 <b>且</b> 当前页面属于"有效学习页"（微课播放、答题、解析阅读）。</td></tr>
+      <tr><td>不计入</td><td>结算页停留 &gt; 60 秒后的时间、家长解锁弹窗、系统弹窗遮挡、熄屏。</td></tr>
+      <tr><td>Tick 粒度</td><td>前台每 1 秒累计、每 15 秒持久化一次；<code>onPause</code> / 切后台 / 熄屏 / 关机前立即持久化。</td></tr>
+      <tr><td>防刷时长</td><td>单题停留 &lt; 3 秒且答对 → 标记"疑似秒答"，不计入有效时长；连续 5 题秒答 → 触发"认真读题"提示页 10 秒。</td></tr>
+      <tr><td>强制休息</td><td>连续学习 25 分钟 → 强制 5 分钟休息页（倒计时，不可跳过），保护视力也避免疲劳刷时长。</td></tr>
+      <tr><td>跨天结算</td><td>以设备本地 04:00 为日切（避免熬夜跨日漏洞），跨天未完成则结转负债。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 完成判定（唯一解锁口径）</h3>
+  <p>三项条件<b>全部满足</b>才判定"今日达标"，任一不满足则整体不解锁：</p>
+  <ol>
+    <li><b>清单完成</b>：微课已看完、当日题量已答完（含跳过题计为未完成）、错题已清。</li>
+    <li><b>质量达标</b>：练习正确率 ≥ 家长设定阈值（默认 70%）；首次作答正确率计算，重做不计入。</li>
+    <li><b>时长下限</b>：有效学习时长 ≥ 配额 × 60%（防止"乱点秒过"）。</li>
+  </ol>
+  <div class="callout">
+    <div class="t">边界情况</div>
+    <p>题目过难导致正确率始终不达标时，系统在<b>同一知识点连续错 3 题</b>后自动降级出题（L3→L2）并提供讲解，避免"越错越锁"的死循环。若仍不达标，正确率阈值当日按 60% 兜底，并通知家长。</p>
+  </div>
+
+  <h3>5.5 结算与结转</h3>
+  <table>
+    <thead><tr><th style="width:22%">情形</th><th>处理</th></tr></thead>
+    <tbody>
+      <tr><td>当日达标</td><td>解锁自由额度；连续达标 3 天 → 次日额度 +5 min（上限 +15），作为正反馈。</td></tr>
+      <tr><td>当日未达标（未用完学习额度）</td><td>学习额度当日 24:00 作废，<b>不结转</b>；次日额度不变。</td></tr>
+      <tr><td>当日未达标（已用完学习额度仍未达标）</td><td>记 1 次"未完成"；次日额度 −10 min；连续 3 次 → 次日仅开放学习模式，自由额度归零，需家长手动恢复。</td></tr>
+      <tr><td>主动放弃（家长码退出）</td><td>记 1 次"家长破例"，不解锁自由额度；周报中单列。</td></tr>
+      <tr><td>设备异常（崩溃/断电）</td><td>以最后一次落盘账本为准，最多损失 15 秒；不额外惩罚。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.6 时长账本与防篡改</h3>
+  <p>账本是本产品最需要工程严谨度的部分。设计目标：<b>改系统时间、重启、杀进程、清数据、恢复出厂，都不能让"已用时间"归零。</b></p>
+  <table>
+    <thead><tr><th style="width:18%">字段</th><th>作用</th></tr></thead>
+    <tbody>
+      <tr><td><code>dayKey</code></td><td>业务日（04:00 切日），防止跨日重复领取</td></tr>
+      <tr><td><code>quotaMs / consumedMs</code></td><td>当日额度与已消耗，核心数值</td></tr>
+      <tr><td><code>lastWallMs</code></td><td>最后一次落盘的墙上时间，用于检测时间回拨</td></tr>
+      <tr><td><code>lastElapsedMs</code></td><td>最后一次落盘的 <code>SystemClock.elapsedRealtime()</code>（开机计时，不受改时间影响）</td></tr>
+      <tr><td><code>bootId</code></td><td>本次开机标识，用于识别"重启过"</td></tr>
+      <tr><td><code>seq / hmac</code></td><td>单调序号 + 设备密钥（Android Keystore 硬件级）签名，防篡改</td></tr>
+      <tr><td><code>serverTs</code></td><td>最近一次服务端可信时间，离线时作为时间基准</td></tr>
+    </tbody>
+  </table>
+
+  <h4>三类攻击的检测与处置</h4>
+  <table>
+    <thead><tr><th style="width:18%">攻击方式</th><th style="width:32%">检测手段</th><th>处置</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>改系统时间</b><br><span style="font-size:12px;color:var(--ink-3)">把时间调回早上</span></td>
+        <td>监听 <code>ACTION_TIME_CHANGED</code>；比对 <code>lastWallMs</code> 与 <code>lastElapsedMs</code> 的增量是否一致；联网时 NTP/服务端校时</td>
+        <td>判定为篡改 → 立即进入"待校时"锁屏，联网或输入家长码才可继续；当日额度按已消耗的最大值结算</td>
+      </tr>
+      <tr>
+        <td><b>重启 / 强杀进程</b></td>
+        <td>读取 <code>bootId</code> 与 <code>seq</code>，比对最后落盘时间</td>
+        <td>正常恢复账本，剩余额度不变；<b>已消耗不返还</b>，这正是需求要求的行为</td>
+      </tr>
+      <tr>
+        <td><b>清数据 / 卸载 / 恢复出厂</b></td>
+        <td>本地账本缺失但设备已绑定；服务端存在 <code>deviceId</code> 历史</td>
+        <td>进入"待校验"锁屏，必须联网同步服务端账本或输入家长码；DO 模式下清数据/卸载本身被系统禁止</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout risk">
+    <div class="t">能力边界（必须写进用户协议）</div>
+    <p>账本防篡改针对的是<b>应用层与系统设置层</b>的绕过。若用户进入 <b>recovery 模式双清</b> 或 <b>刷入第三方 ROM</b>，本地与服务端绑定关系可能被破坏。此时服务端只能做到"该设备下次联网时重新进入待校验状态"，<b>无法阻止设备在离线状态下被当作普通平板使用</b>。彻底封堵需硬件级方案，见第 6 章。</p>
+  </div>
+
+  <h3>5.7 状态机</h3>
+  <div class="wire">
+    <svg viewBox="0 0 860 400" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, sans-serif">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#8B8F9B"/>
+        </marker>
+      </defs>
+
+      <rect x="40" y="60" width="140" height="54" rx="6" fill="#EFEDE6" stroke="#CFC9BB"/>
+      <text x="110" y="83" text-anchor="middle" font-size="13" fill="#191B21" font-weight="600">ACTIVATING</text>
+      <text x="110" y="100" text-anchor="middle" font-size="11" fill="#7A8090">待激活 / 待校验</text>
+
+      <rect x="250" y="60" width="140" height="54" rx="6" fill="#E8ECFB" stroke="#2E4BCC"/>
+      <text x="320" y="83" text-anchor="middle" font-size="13" fill="#1A2E8F" font-weight="600">TASK</text>
+      <text x="320" y="100" text-anchor="middle" font-size="11" fill="#4A5680">今日任务（锁定）</text>
+
+      <rect x="460" y="60" width="140" height="54" rx="6" fill="#E8ECFB" stroke="#2E4BCC"/>
+      <text x="530" y="83" text-anchor="middle" font-size="13" fill="#1A2E8F" font-weight="600">LEARNING</text>
+      <text x="530" y="100" text-anchor="middle" font-size="11" fill="#4A5680">学习中（计时）</text>
+
+      <rect x="670" y="60" width="140" height="54" rx="6" fill="#FAF0D8" stroke="#A9720C"/>
+      <text x="740" y="83" text-anchor="middle" font-size="13" fill="#6E4A05" font-weight="600">BREAK</text>
+      <text x="740" y="100" text-anchor="middle" font-size="11" fill="#8A6A20">强制休息 5 min</text>
+
+      <rect x="250" y="250" width="140" height="54" rx="6" fill="#FAE6E3" stroke="#A82A1E"/>
+      <text x="320" y="273" text-anchor="middle" font-size="13" fill="#7C1C14" font-weight="600">EXHAUSTED</text>
+      <text x="320" y="290" text-anchor="middle" font-size="11" fill="#8A3A30">额度耗尽 / 需家长码</text>
+
+      <rect x="460" y="250" width="140" height="54" rx="6" fill="#E4F2EC" stroke="#1C7357"/>
+      <text x="530" y="273" text-anchor="middle" font-size="13" fill="#12523D" font-weight="600">UNLOCKED</text>
+      <text x="530" y="290" text-anchor="middle" font-size="11" fill="#2E6E59">今日达标 / 自由额度</text>
+
+      <line x1="180" y1="87" x2="242" y2="87" stroke="#8B8F9B" marker-end="url(#ar)"/>
+      <line x1="390" y1="87" x2="452" y2="87" stroke="#8B8F9B" marker-end="url(#ar)"/>
+      <line x1="600" y1="87" x2="662" y2="87" stroke="#8B8F9B" marker-end="url(#ar)"/>
+      <text x="631" y="78" text-anchor="middle" font-size="10" fill="#7A8090">满 25 min</text>
+
+      <path d="M740,114 V165 H570 V114" fill="none" stroke="#8B8F9B" marker-end="url(#ar)"/>
+      <text x="655" y="157" text-anchor="middle" font-size="10" fill="#7A8090">休息结束</text>
+
+      <line x1="490" y1="114" x2="490" y2="242" stroke="#1C7357" marker-end="url(#ar)"/>
+      <text x="500" y="182" font-size="10" fill="#1C7357">三项达标</text>
+
+      <line x1="320" y1="114" x2="320" y2="242" stroke="#A82A1E" marker-end="url(#ar)"/>
+      <text x="330" y="182" font-size="10" fill="#A82A1E">学习额度用尽且未达标</text>
+
+      <path d="M250,262 H200 V44 H320 V54" fill="none" stroke="#8B8F9B" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+      <text x="208" y="34" font-size="10" fill="#7A8090">次日 04:00 重置</text>
+
+      <line x1="40" y1="350" x2="810" y2="350" stroke="#E3DFD5"/>
+      <text x="40" y="374" font-size="11" fill="#7A8090">说明：ACTIVATING 与 TASK 阶段同样处于 Lock Task 锁定态；仅 UNLOCKED 期间退出学习模式，允许使用其他应用。</text>
+      <text x="40" y="392" font-size="11" fill="#7A8090">「锁定 / 需家长码」并入了 EXHAUSTED，避免状态冗余；家长码解锁后直接回到 TASK。</text>
+    </svg>
+  </div>
+
+  <h3>5.8 异常与降级</h3>
+  <table>
+    <thead><tr><th style="width:22%">异常</th><th>降级策略</th></tr></thead>
+    <tbody>
+      <tr><td>断网</td><td>完全离线可用（题库预下载）；账本本地签名，联网补传；不因断网解锁。</td></tr>
+      <tr><td>服务端不可用</td><td>本地策略为准；服务端恢复后以"较严者"合并，避免被利用。</td></tr>
+      <tr><td>应用崩溃</td><td>崩溃 5 秒内自恢复并回到原题；连续崩溃 3 次 → 保留账本、显示"设备异常"页并提供家长码。</td></tr>
+      <tr><td>系统更新 / 重启</td><td>开机广播拉起 → 校验 DO 状态 → 直接进入学习模式。</td></tr>
+      <tr><td>电量过低（&lt;5%）</td><td>提示充电并锁定学习入口，防止"没电关机"作为绕过手段；充电后恢复。</td></tr>
+      <tr><td>DO 权限丢失</td><td>立即进入"待校验"锁屏，通知家长重新配置（这是厂商 ROM 常见坑）。</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 06 可行性 ============ -->
+<section id="s6">
+  <h2><span class="idx">06</span>可行性评估：强制退出与设备锁定</h2>
+  <p class="lead">这是你特别要求"先评估"的部分。结论先说：<b>能做成，但取决于部署形态，不取决于代码写得多好。</b></p>
+
+  <h3>6.1 三档可行性结论</h3>
+  <table>
+    <thead><tr><th style="width:26%">部署形态</th><th style="width:14%">管控强度</th><th>能做到</th><th style="width:20%">结论</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>L0 · 仅安装 APK</b><br><span style="font-size:12px;color:var(--ink-3)">无障碍 + 悬浮窗遮罩</span></td>
+        <td class="no">约 50%</td>
+        <td>能遮挡界面、能监听回到桌面并弹回，但可被"强制停止"、安全模式、关机重启彻底绕开；无障碍权限本身可被关闭。</td>
+        <td><b>不满足需求</b><br>只能做"专注模式"，不能承诺不可退出</td>
+      </tr>
+      <tr>
+        <td><b>L1 · Device Owner + Lock Task</b><br><span style="font-size:12px;color:var(--ink-3)">本方案推荐</span></td>
+        <td class="yes">约 95%</td>
+        <td>真正屏蔽 Home/最近任务/状态栏；禁止卸载、禁止清数据、禁止安全模式、禁止恢复出厂入口；开机直接进应用；时长账本持久化，重启不返还。</td>
+        <td><b>满足需求</b><br>需一次性配置，剩 5% 属刷机层</td>
+      </tr>
+      <tr>
+        <td><b>L2 · 商用 MDM</b><br><span style="font-size:12px;color:var(--ink-3)">Google EMM / 华为 / Knox</span></td>
+        <td class="yes">≈100%</td>
+        <td>在 L1 基础上增加：远程擦除、组织设备恢复出厂后自动重新注册、策略集中下发、防 root 检测。</td>
+        <td><b>满足且可运维</b><br>按设备数付费，适合规模化</td>
+      </tr>
+      <tr>
+        <td><b>L3 · 定制 ROM / 系统签名</b><br><span style="font-size:12px;color:var(--ink-3)">与厂商合作</span></td>
+        <td class="yes">100%</td>
+        <td>把管控下沉到系统层：recovery 加锁、Bootloader 锁、系统级白名单、不可卸载的守护进程。</td>
+        <td><b>最彻底</b><br>成本高，适合自有硬件</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>6.2 能力矩阵：12 项管控能力 × 4 种形态</h3>
+  <p style="font-size:13px;color:var(--ink-3)">
+    <span class="yes">●</span> 原生支持并可靠　<span class="part">◐</span> 部分支持/需厂商配合　<span class="no">○</span> 无法实现
+  </p>
+  <table>
+    <thead><tr><th style="width:34%">能力</th><th style="width:16%">L0 纯 APK</th><th style="width:16%">L1 Device Owner</th><th style="width:16%">L2 MDM</th><th>L3 定制 ROM</th></tr></thead>
+    <tbody>
+      <tr><td>屏蔽 Home / 最近任务 / 返回</td><td class="part">◐ 可弹回但有闪烁</td><td class="yes">● Lock Task</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>屏蔽状态栏 / 通知 / 下拉</td><td class="no">○</td><td class="yes">● setStatusBarDisabled</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>禁用分屏 / 画中画 / 悬浮窗</td><td class="no">○</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>禁止卸载 / 清数据 / 强停</td><td class="no">○</td><td class="yes">● setUninstallBlocked</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>开机自启并直接进应用</td><td class="part">◐ 受厂商自启限制</td><td class="yes">● 默认桌面接管</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>重启后时长账本不返还</td><td class="yes">● 本地持久化即可</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>防改系统时间刷额度</td><td class="yes">● 双时钟校验</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>禁用安全模式</td><td class="no">○</td><td class="yes">● DISALLOW_SAFE_BOOT</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>禁用恢复出厂（设置入口）</td><td class="no">○</td><td class="yes">● DISALLOW_FACTORY_RESET</td><td class="yes">●</td><td class="yes">●</td></tr>
+      <tr><td>防 recovery 双清 / 刷机</td><td class="no">○</td><td class="no">○</td><td class="part">◐ 部分（Knox/FRP）</td><td class="yes">● 加锁 recovery</td></tr>
+      <tr><td>恢复出厂后自动恢复管控</td><td class="no">○</td><td class="part">◐ 依厂商，国产 ROM 多不支持</td><td class="yes">● 组织设备重注册</td><td class="yes">●</td></tr>
+      <tr><td>家长远程实时控制</td><td class="yes">● 需长连接</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.3 L1 方案的技术实现要点</h3>
+  <h4>（1）获取 Device Owner</h4>
+  <p>三条路径，按可行性排序：</p>
+  <ol>
+    <li><b>ADB 命令</b>（最稳，需一次性人工）：设备恢复出厂 → 跳过账号登录 → 开启 USB 调试 → <code>adb shell dpm set-device-owner com.xxx/.K6DeviceAdminReceiver</code>。要求设备无已登录账号、无多用户。</li>
+    <li><b>二维码/NFC 配置</b>（Android 7+ 的 device provisioning）：体验最好，但<b>国行无 GMS 设备普遍不支持</b>，需实测。</li>
+    <li><b>厂商预置</b>（若与平板厂合作）：出厂即预装并预置 DO，用户开箱即可用，是规模化唯一解。</li>
+  </ol>
+
+  <h4>（2）核心 API 组合</h4>
+  <table>
+    <thead><tr><th style="width:34%">能力</th><th>接口</th><th style="width:14%">最低版本</th></tr></thead>
+    <tbody>
+      <tr><td>锁定任务模式</td><td><code>setLockTaskPackages()</code> + <code>startLockTask()</code></td><td class="num">5.0</td></tr>
+      <tr><td>接管桌面</td><td><code>addPersistentPreferredActivity()</code>（CATEGORY_HOME）</td><td class="num">5.0</td></tr>
+      <tr><td>禁用状态栏</td><td><code>setStatusBarDisabled()</code></td><td class="num">6.0</td></tr>
+      <tr><td>禁用卸载</td><td><code>setUninstallBlocked()</code></td><td class="num">6.0</td></tr>
+      <tr><td>用户限制</td><td><code>addUserRestriction()</code>：DISALLOW_SAFE_BOOT / DISALLOW_FACTORY_RESET / DISALLOW_INSTALL_UNKNOWN_SOURCES</td><td class="num">5.0–6.0</td></tr>
+      <tr><td>禁截屏</td><td><code>setScreenCaptureDisabled()</code></td><td class="num">5.0</td></tr>
+      <tr><td>强制息屏</td><td><code>lockNow()</code></td><td class="num">5.0</td></tr>
+      <tr><td>挂起其他应用</td><td><code>setPackagesSuspended()</code></td><td class="num">7.0</td></tr>
+    </tbody>
+  </table>
+
+  <h4>（3）国产 ROM 的已知坑（必须在 PoC 阶段逐条实测）</h4>
+  <table>
+    <thead><tr><th style="width:26%">问题</th><th>表现</th><th style="width:30%">应对</th></tr></thead>
+    <tbody>
+      <tr><td>厂商"自启动管理"拦截</td><td>开机不拉起应用，停在桌面</td><td>DO 的默认桌面接管通常可绕过；仍需加入自启动白名单</td></tr>
+      <tr><td>电池优化杀进程</td><td>长时间挂后台被清，计时中断</td><td>申请忽略电池优化（DO 可直接设），并以前台服务兜底</td></tr>
+      <tr><td>DO 在系统升级后丢失</td><td>升级后管控失效</td><td>健康自检 + 家长端告警 + 引导重新配置</td></tr>
+      <tr><td>厂商"儿童模式"冲突</td><td>两套管控打架，界面异常</td><td>配置时引导关闭系统自带儿童模式</td></tr>
+      <tr><td>恢复出厂后 DO 不保留</td><td>设备回到可自由使用的普通平板</td><td>服务端设备绑定 + 待校验锁屏；彻底解决需 MDM</td></tr>
+      <tr><td>无 GMS 导致 provisioning 不可用</td><td>无法扫码配置</td><td>改用 ADB 或厂商入口，写进开箱 SOP</td></tr>
+    </tbody>
+  </table>
+
+  <h3>6.4 PoC 验证清单（2 周内跑完，决定项目生死）</h3>
+  <p>建议选 3 台设备做对照：小米/红米平板、华为 MatePad、一台 AOSP 或联想平板。</p>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:38%">验证项</th><th>通过标准</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>能否在目标机型上成功设置 Device Owner</td><td>3 台机 ≥ 2 台一次成功，失败可恢复</td></tr>
+      <tr><td class="num">2</td><td>Lock Task 下 Home / 最近任务 / 上滑手势是否全部失效</td><td>连续 50 次尝试无一逃逸</td></tr>
+      <tr><td class="num">3</td><td>重启后能否 10 秒内自动回到应用且账本不变</td><td>10 次重启，剩余时长误差 ≤ 15 秒</td></tr>
+      <tr><td class="num">4</td><td>修改系统时间能否刷出额度</td><td>100% 被拦截并进入待校时</td></tr>
+      <tr><td class="num">5</td><td>安全模式 / 恢复出厂入口是否被禁用</td><td>入口不可达</td></tr>
+      <tr><td class="num">6</td><td>能否卸载 / 清数据 / 强制停止</td><td>全部不可执行</td></tr>
+      <tr><td class="num">7</td><td>断电、崩溃、低电量场景下账本完整性</td><td>无丢失、无重复计时</td></tr>
+      <tr><td class="num">8</td><td>连续 3 小时运行的内存与耗电</td><td>内存增长 &lt; 30 MB，待机耗电 &lt; 3%/h</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout ok">
+    <div class="t">评估结论</div>
+    <p><b>需求可实现，但前提是"设备可被预配置"。</b>如果产品以"用户自己在应用商店下载安装"的方式分发，则核心卖点（不可退出、重启不恢复）无法兑现，产品应重新定位为"专注力工具"而非"管控工具"。<b>这是立项前必须先定的商业决策，不是技术决策。</b></p>
+  </div>
+</section>
+
+<!-- ============ 07 UI ============ -->
+<section id="s7">
+  <h2><span class="idx">07</span>界面与交互</h2>
+  <p class="lead">完整视觉稿见配套文件，本节只定原则、信息架构与关键交互。</p>
+
+  <a class="docref" href="UI-设计稿-v1.html" target="_blank">
+    <span>
+      <span class="n">UI-设计稿-v1.html</span><br>
+      <span class="d">6 个核心页面高保真稿 + 设计规范（色彩 / 字阶 / 组件 / 适配）</span>
+    </span>
+    <span class="ar">→</span>
+  </a>
+
+  <h3>7.1 设计原则</h3>
+  <div class="two">
+    <div class="card">
+      <div class="h">① 时间永远可见</div>
+      <p>剩余时长作为常驻胶囊固定在右上角，任何页面都不消失。孩子对"还剩多久"的确定感，直接决定配合度。</p>
+    </div>
+    <div class="card">
+      <div class="h">② 没有死路</div>
+      <p>每个拦截页都必须给出"下一步做什么"。禁止出现只有一句"时间到"然后什么都不给的黑屏。</p>
+    </div>
+    <div class="card">
+      <div class="h">③ 童年感而非幼稚感</div>
+      <p>六年级孩子抗拒"给小朋友用的"。用克制的插画与几何图形，不用卡通动物、不用夸张音效。</p>
+    </div>
+    <div class="card">
+      <div class="h">④ 横屏优先</div>
+      <p>Pad 以横屏为主（1280×800 / 1920×1200），答题区左题右草稿，符合纸笔习惯。竖屏仅做兼容。</p>
+    </div>
+  </div>
+
+  <h3>7.2 信息架构</h3>
+  <table>
+    <thead><tr><th style="width:16%">层级</th><th>学生端</th><th>家长端</th></tr></thead>
+    <tbody>
+      <tr><td><b>一级</b></td><td>今日任务 · 学习中 · 结算 · 锁定</td><td>首页概览 · 报告 · 设置</td></tr>
+      <tr><td><b>二级</b></td><td>微课 / 练习 / 错题本 / 解析</td><td>配额 · 任务模板 · 加时记录 · 设备管理</td></tr>
+      <tr><td><b>常驻</b></td><td>时间胶囊 · 进度条</td><td>今日用量卡片</td></tr>
+    </tbody>
+  </table>
+
+  <h3>7.3 关键交互</h3>
+  <h4>倒计时三段提醒</h4>
+  <table>
+    <thead><tr><th style="width:14%">时点</th><th style="width:26%">形式</th><th>文案与行为</th></tr></thead>
+    <tbody>
+      <tr><td>剩 10 min</td><td>胶囊变琥珀色，轻提示</td><td>"还剩 10 分钟，今天的练习题还有 4 道。"</td></tr>
+      <tr><td>剩 5 min</td><td>顶部横幅 + 一次震动</td><td>"还剩 5 分钟，做完这组就休息一下。"</td></tr>
+      <tr><td>剩 1 min</td><td>数字放大呼吸动效</td><td>"最后 1 分钟，会自动为你保留当前进度。"</td></tr>
+      <tr><td>归零</td><td>全屏接管页</td><td>显示今日完成度、差距、家长码入口；<b>不提供"再来 5 分钟"按钮</b>（避免养成讨价还价）。</td></tr>
+    </tbody>
+  </table>
+
+  <h4>家长码交互</h4>
+  <ul>
+    <li>6 位动态码，家长端 App 内实时显示，30 秒刷新，离线可用（共享密钥 + 时间窗，允许 ±90 秒漂移）。</li>
+    <li>连续输错 5 次 → 锁定 10 分钟并记录事件。</li>
+    <li>使用家长码退出学习模式时，界面明示"本次破例会记入周报"，形成柔性约束。</li>
+  </ul>
+
+  <h3>7.4 适配与无障碍</h3>
+  <ul>
+    <li>分辨率：1280×800、1920×1200、2000×1200；最小宽度 1024dp。</li>
+    <li>字号：正文 ≥ 16sp，题干 ≥ 20sp；支持系统字号放大至 1.3 倍不破版。</li>
+    <li>触控热区 ≥ 48dp；答题区与草稿区不重叠，避免误触。</li>
+    <li>色对比度 ≥ 4.5:1；对错不仅用红绿，同时用图标 + 文字（色弱友好）。</li>
+  </ul>
+</section>
+
+<!-- ============ 08 非功能 ============ -->
+<section id="s8">
+  <h2><span class="idx">08</span>非功能需求与合规</h2>
+  <p class="lead">这一章不产生用户可见功能，但决定产品能否上架、能否不被下架。</p>
+
+  <h3>8.1 性能与可靠性</h3>
+  <table>
+    <thead><tr><th style="width:30%">项</th><th style="width:18%">指标</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>冷启动到首屏</td><td class="num">≤ 2.0 s</td><td>中端平板（4 GB 内存）实测</td></tr>
+      <tr><td>切题响应</td><td class="num">≤ 300 ms</td><td>含题目渲染</td></tr>
+      <tr><td>账本落盘</td><td class="num">≤ 50 ms</td><td>异步写，不阻塞 UI</td></tr>
+      <tr><td>崩溃率</td><td class="num">&lt; 0.3%</td><td>崩溃后 5 s 内自恢复</td></tr>
+      <tr><td>离线可用度</td><td class="num">100%</td><td>当日任务、判题、结算全离线</td></tr>
+      <tr><td>待机耗电</td><td class="num">&lt; 3%/h</td><td>避免"耗电快"成为家长差评点</td></tr>
+      <tr><td>题库包体</td><td class="num">≤ 80 MB</td><td>预下载一个学期</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8.2 安全与隐私</h3>
+  <ul>
+    <li><b>最小化采集</b>：不采集通讯录、短信、位置、相册；不读取其他应用使用记录（仅本应用内计时）。</li>
+    <li><b>本地优先</b>：作答数据先落本地，加密（SQLCipher），密钥存 Android Keystore。</li>
+    <li><b>传输</b>：全链路 HTTPS + 证书固定（Certificate Pinning）。</li>
+    <li><b>账号</b>：家长手机号 + 验证码；学生无独立账号（挂在家长账号下），减少个人信息主体。</li>
+    <li><b>删除权</b>：家长可一键导出/删除全部学习数据，7 日内完成。</li>
+  </ul>
+
+  <h3>8.3 合规清单（中国大陆）</h3>
+  <table>
+    <thead><tr><th style="width:30%">事项</th><th>要求</th><th style="width:14%">责任</th></tr></thead>
+    <tbody>
+      <tr><td>教育移动互联网应用程序备案</td><td>面向中小学生的教育 App 需完成教育部备案（"教 APP 备"），提供者资质、内容审核、隐私政策齐全</td><td>法务 + PM</td></tr>
+      <tr><td>个人信息保护法 · 儿童条款</td><td>不满 14 周岁需取得监护人单独同意；制定专门儿童个人信息处理规则</td><td>法务</td></tr>
+      <tr><td>未成年人保护法 · 未成年人模式</td><td>提供模式切换、时长管理、内容分级；本产品天然符合，但需可退出</td><td>PM</td></tr>
+      <tr><td>内容审核</td><td>题库与解析不得出现超纲、歧义、价值观问题；建立抽检与下架机制</td><td>教研</td></tr>
+      <tr><td>等保 / 数据出境</td><td>数据境内存储；达到一定规模需等保二级</td><td>架构</td></tr>
+      <tr><td>设备管控的合法性边界</td><td><b>必须由设备所有者（家长）主动配置并知情同意</b>；不得对他人设备静默安装管控</td><td>法务 + PM</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="t">合规红线</div>
+    <p>「不可退出」这类强管控能力，只能用于<b>家长自有、且家长本人完成配置</b>的设备。若产品支持"偷偷装到孩子手机上"，将触碰《个人信息保护法》与《反不正当竞争法》相关风险。<b>建议在产品层面强制要求"配置过程必须由家长本人完成并在 App 内二次确认"。</b></p>
+  </div>
+</section>
+
+<!-- ============ 09 指标 ============ -->
+<section id="s9">
+  <h2><span class="idx">09</span>数据指标与埋点</h2>
+  <p class="lead">指标只服务三个问题：孩子真的在学吗？家长还在用吗？管控有没有漏？</p>
+
+  <h3>9.1 指标树</h3>
+  <table>
+    <thead><tr><th style="width:18%">层级</th><th style="width:30%">指标</th><th>口径</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2"><b>北极星</b></td><td>周任务达标天数</td><td>每活跃设备每周达标天数之和 / 活跃设备数，目标 ≥ 4.5 天</td></tr>
+      <tr><td>人均周有效学习时长</td><td>目标 120–180 分钟</td></tr>
+      <tr><td rowspan="3"><b>过程</b></td><td>任务启动率</td><td>开机后 10 分钟内进入任务页的比例</td></tr>
+      <tr><td>首题完成率</td><td>进入练习后完成第 1 题的比例（低于 85% 说明题目或入口有问题）</td></tr>
+      <tr><td>正确率分布</td><td>按知识点看，识别过难/过易题目</td></tr>
+      <tr><td rowspan="2"><b>管控</b></td><td>拦截事件数/日</td><td>Home 键尝试、退出尝试、时间篡改尝试</td></tr>
+      <tr><td>破例次数/周</td><td>家长码使用频次，过高说明配额设定不合理</td></tr>
+    </tbody>
+  </table>
+
+  <h3>9.2 关键埋点</h3>
+  <table>
+    <thead><tr><th style="width:26%">事件</th><th style="width:26%">参数</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>task_enter</code></td><td>taskType, dayKey</td><td>任务启动率</td></tr>
+      <tr><td><code>question_answer</code></td><td>qid, kp, level, correct, durationMs, attempt</td><td>题目质量与掌握度</td></tr>
+      <tr><td><code>time_tick</code></td><td>page, consumedMs（每 60 s 聚合上报）</td><td>时长真实性校验</td></tr>
+      <tr><td><code>escape_attempt</code></td><td>type（home/back/recents/power）, count</td><td>管控强度与孩子行为画像</td></tr>
+      <tr><td><code>tamper_detected</code></td><td>type（clock/ledger/boot）, deltaMs</td><td>安全告警</td></tr>
+      <tr><td><code>parent_override</code></td><td>action（addTime/lock/exit）, minutes</td><td>破例分析</td></tr>
+      <tr><td><code>day_settle</code></td><td>completed, accuracy, consumedMs, quotaMs</td><td>核心业务指标</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 10 里程碑 ============ -->
+<section id="s10">
+  <h2><span class="idx">10</span>里程碑与资源</h2>
+  <p class="lead">把"最不确定的事"放在最前面：先用 2 周证明管控能落地，再谈内容与体验。</p>
+
+  <h3>10.1 阶段计划</h3>
+  <table>
+    <thead><tr><th style="width:16%">阶段</th><th style="width:12%">周期</th><th>交付物</th><th style="width:22%">通过标准（Gate）</th></tr></thead>
+    <tbody>
+      <tr><td><b>M0 · PoC</b></td><td class="num">2 周</td><td>DO 配置脚本 + Lock Task Demo + 账本原型；3 台机型实测报告</td><td>6.4 清单 8 项中 ≥ 6 项通过，且无致命不可解问题</td></tr>
+      <tr><td><b>M1 · MVP</b></td><td class="num">8 周</td><td>学生端 + 家长端 + DPC + 后台；1,200 题；开箱 SOP</td><td>内部 10 个家庭试用 2 周，绕过成功率 0，任务完成率 ≥ 60%</td></tr>
+      <tr><td><b>M2 · 试点</b></td><td class="num">4 周</td><td>50 台设备小规模试点；周报；问题清单</td><td>周留存 ≥ 50%，NPS ≥ 30，无 P0 级投诉</td></tr>
+      <tr><td><b>M3 · 上线</b></td><td class="num">4 周</td><td>备案完成、应用市场物料、客服与售后流程</td><td>合规材料齐备，可对外销售</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10.2 团队配置（MVP 期）</h3>
+  <table>
+    <thead><tr><th style="width:22%">角色</th><th style="width:12%">人数</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td>产品经理</td><td class="num">1</td><td>需求、策略、与厂商/法务对接</td></tr>
+      <tr><td>Android 工程师</td><td class="num">2</td><td>学生端 + DPC（需有 Device Owner 经验）</td></tr>
+      <tr><td>后端工程师</td><td class="num">1</td><td>题库服务、账本对账、家长端接口</td></tr>
+      <tr><td>前端（家长端 H5/小程序）</td><td class="num">1</td><td>家长端界面</td></tr>
+      <tr><td>UI/UX 设计</td><td class="num">1</td><td>双端设计、动效、适配</td></tr>
+      <tr><td>教研（数学）</td><td class="num">2</td><td>知识树、题目生产与复核</td></tr>
+      <tr><td>测试</td><td class="num">1</td><td>管控场景测试（重点：绕过测试）</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:13px;color:var(--ink-3)">粗算 MVP 人力成本约 60–80 人月当量的 1/4（约 15–20 人月），加上题库与硬件适配，整体预算区间建议按 60–90 万元评估（不含硬件采购与市场推广）。</p>
+
+  <h3>10.3 依赖与前置条件</h3>
+  <ul>
+    <li><b>硬件选型必须前置</b>：M0 之前确定 2–3 款目标机型，否则 PoC 无对象。</li>
+    <li><b>法务前置</b>：教育 App 备案周期通常 4–8 周，需在 M1 期间并行启动。</li>
+    <li><b>教研前置</b>：知识树定稿才能开发判题与推荐逻辑。</li>
+  </ul>
+</section>
+
+<!-- ============ 11 风险 ============ -->
+<section id="s11">
+  <h2><span class="idx">11</span>风险登记与待决策</h2>
+  <p class="lead">风险不写"可能存在"，要写"发生后怎么办"。</p>
+
+  <h3>11.1 风险登记表</h3>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:24%">风险</th><th style="width:10%">概率</th><th style="width:10%">影响</th><th>应对</th></tr></thead>
+    <tbody>
+      <tr><td class="num">R1</td><td>目标机型无法稳定持有 DO</td><td class="num">中</td><td class="num">致命</td><td>M0 三机对照；备选方案为指定机型销售或改用 MDM</td></tr>
+      <tr><td class="num">R2</td><td>Do 配置流程复杂，家长放弃率 &gt; 30%</td><td class="num">高</td><td class="num">高</td><td>改为"预配置整机销售"；提供视频 SOP 与一键检测工具</td></tr>
+      <tr><td class="num">R3</td><td>孩子通过 recovery 刷机绕过</td><td class="num">低</td><td class="num">中</td><td>服务端设备绑定 + 待校验锁屏；销售时明示边界</td></tr>
+      <tr><td class="num">R4</td><td>题库版权纠纷</td><td class="num">中</td><td class="num">高</td><td>全部自研/改编公版；建立来源台账与授权链</td></tr>
+      <tr><td class="num">R5</td><td>题目质量差导致正确率异常、家长不信任</td><td class="num">中</td><td class="num">高</td><td>双人复核 + 20 人实测；上线后按"正确率 &lt; 30% 或 &gt; 95%"自动预警</td></tr>
+      <tr><td class="num">R6</td><td>亲子对抗加剧，家长投诉"太强硬"</td><td class="num">中</td><td class="num">中</td><td>破例机制 + 柔性文案 + 可配置"宽松模式"（仅提醒不锁定）</td></tr>
+      <tr><td class="num">R7</td><td>教育 App 备案未通过或周期超预期</td><td class="num">中</td><td class="num">高</td><td>M1 即启动；先以"家长自用工具"形态小范围试点</td></tr>
+      <tr><td class="num">R8</td><td>硬件碎片化导致适配成本失控</td><td class="num">高</td><td class="num">中</td><td>白名单机型策略，非白名单设备明确不支持管控</td></tr>
+    </tbody>
+  </table>
+
+  <h3>11.2 待决策事项（需在评审会上定）</h3>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:34%">决策点</th><th>选项与影响</th></tr></thead>
+    <tbody>
+      <tr><td class="num">D1</td><td>分发形态：自有整机 vs 软件下载</td><td>整机可控但需硬件投入与售后；软件下载则核心卖点无法兑现，需重定位</td></tr>
+      <tr><td class="num">D2</td><td>管控深度：L1 自研 vs L2 MDM</td><td>L1 成本低但运维弱；L2 按设备年费，适合规模化</td></tr>
+      <tr><td class="num">D3</td><td>教材版本优先级</td><td>先做人教（覆盖最广）还是三版并行（成本 ×1.3）</td></tr>
+      <tr><td class="num">D4</td><td>是否开放"宽松模式"</td><td>开放则转化率高但卖点弱化；不开放则投诉率高</td></tr>
+      <tr><td class="num">D5</td><td>自由额度的默认值</td><td>30 min 是否合理；是否需要家长按年龄段配置</td></tr>
+      <tr><td class="num">D6</td><td>是否做老师端</td><td>P1 投入约 4 人月，取决于是否走 to B 渠道</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 12 附录 ============ -->
+<section id="s12">
+  <h2><span class="idx">12</span>附录</h2>
+  <p class="lead">可直接拿去写测试用例的部分。</p>
+
+  <h3>附录 A · 验收标准（Given / When / Then）</h3>
+  <table>
+    <thead><tr><th style="width:6%">#</th><th>场景</th></tr></thead>
+    <tbody>
+      <tr><td class="num">AC-1</td><td><b>Given</b> 设备已完成 DO 配置并处于学习模式，<b>When</b> 学生按 Home / 返回 / 最近任务 / 上滑手势，<b>Then</b> 均停留或回到本应用，且出现非指责性提示。</td></tr>
+      <tr><td class="num">AC-2</td><td><b>Given</b> 今日已消耗 37 分钟、额度 60 分钟，<b>When</b> 强制关机后重新开机，<b>Then</b> 剩余显示 23:00（误差 ≤ 15 秒），且直接停在今日任务页。</td></tr>
+      <tr><td class="num">AC-3</td><td><b>Given</b> 剩余 5 分钟，<b>When</b> 把系统时间改到当日 00:05，<b>Then</b> 检测为篡改，进入待校时页，额度不增加。</td></tr>
+      <tr><td class="num">AC-4</td><td><b>Given</b> 任务未达标，<b>When</b> 学习额度归零，<b>Then</b> 显示锁定页并说明差距，不提供自助加时，仅提供家长码入口。</td></tr>
+      <tr><td class="num">AC-5</td><td><b>Given</b> 三项任务达标，<b>When</b> 进入结算页，<b>Then</b> 30 秒内解锁自由额度并退出学习模式，设备恢复普通使用。</td></tr>
+      <tr><td class="num">AC-6</td><td><b>Given</b> 设备离线，<b>When</b> 完成当日任务，<b>Then</b> 仍可正常结算并解锁，账本在联网后 5 分钟内补传成功。</td></tr>
+      <tr><td class="num">AC-7</td><td><b>Given</b> 家长端点击"加 15 分钟"，<b>When</b> 学生端在线，<b>Then</b> 10 秒内额度到账并提示；离线时需输入动态码。</td></tr>
+      <tr><td class="num">AC-8</td><td><b>Given</b> 学生连续 5 题在 3 秒内答对，<b>When</b> 第 6 题开始，<b>Then</b> 触发"认真读题"10 秒提示，且该 5 题不计入有效时长。</td></tr>
+      <tr><td class="num">AC-9</td><td><b>Given</b> 应用在前台运行被系统杀死，<b>When</b> 重新拉起，<b>Then</b> 5 秒内回到原题原位置，账本无重复计时。</td></tr>
+      <tr><td class="num">AC-10</td><td><b>Given</b> 尝试卸载应用，<b>When</b> 在设置中点击卸载/清除数据/强制停止，<b>Then</b> 全部不可执行（按钮置灰或被系统拒绝）。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>附录 B · 术语表</h3>
+  <table>
+    <thead><tr><th style="width:24%">术语</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>Device Owner（DO）</td><td>Android 设备所有者权限，由 DPC 应用持有，可下发最强系统级策略。需在设备无账号状态下激活。</td></tr>
+      <tr><td>Lock Task Mode</td><td>锁定任务模式，俗称 kiosk。启用后系统只允许白名单应用前台运行，屏蔽 Home/最近任务。</td></tr>
+      <tr><td>DPC</td><td>Device Policy Controller，设备策略控制器，即实现管控能力的应用组件。</td></tr>
+      <tr><td>MDM / EMM</td><td>移动设备管理 / 企业移动管理，商用设备管理平台。</td></tr>
+      <tr><td>persistent preferred launcher</td><td>持久化默认桌面，开机直接进入指定应用而非系统桌面。</td></tr>
+      <tr><td>有效学习时长</td><td>满足"前台 + 亮屏 + 有效页面 + 非暂停"四条件的累计秒数。</td></tr>
+      <tr><td>业务日（dayKey）</td><td>以 04:00 为界的自然日，用于额度结算，避免跨零点漏洞。</td></tr>
+      <tr><td>待校验锁屏</td><td>检测到账本异常时进入的强制状态，需联网或家长码才能继续。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    <span>小课桌 K6 · 产品需求文档 v0.9</span>
+    <span>2026-11-30 · 待评审</span>
+  </div>
+</section>
+
+</div>
+</main>
+</div>
+</body>
+</html>

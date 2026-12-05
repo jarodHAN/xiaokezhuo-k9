@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小课桌 v1.7.1.0 · 全学科与学习地图</title>
+<style>
+  :root{--bg:#F4F6FB;--card:#fff;--ink:#1A1E29;--ink2:#454D5F;--ink3:#6C7488;--line:#E7EAF2;--brand:#3B5BFF;--brand-soft:#EAEEFF;--jade:#12A87A;--jade-soft:#E4F6EF;--orange:#FF7A45;--orange-soft:#FFF0E8;--amber:#F0A020;--amber-soft:#FFF6E3;--red:#E5484D;--red-soft:#FDECEC}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;padding:32px 20px}
+  .wrap{max-width:960px;margin:0 auto}
+  h1{font-size:26px;letter-spacing:.5px}
+  h2{font-size:19px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--brand)}
+  .sub{color:var(--ink3);margin-top:6px;font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:14px}
+  .badge{display:inline-block;background:var(--brand-soft);color:#2E4191;font-weight:700;font-size:12px;border-radius:99px;padding:3px 12px;margin-right:8px}
+  .badge.g{background:var(--jade-soft);color:#0B7A58}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#F7F9FE;color:var(--ink2);font-weight:600}
+  .pill{display:inline-block;border-radius:6px;padding:2px 9px;font-size:12px;font-weight:700}
+  .m{background:var(--jade-soft);color:#0B7A58}
+  .r{background:var(--brand-soft);color:#2E4191}
+  .o{background:var(--orange-soft);color:#8A4A00}
+  ul{margin:8px 0 0 20px}
+  li{margin:5px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .cell{background:#F7F9FE;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .cell b{display:block;font-size:14px}
+  .cell span{color:var(--ink3);font-size:12.5px}
+  .foot{margin-top:30px;color:var(--ink3);font-size:12.5px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>小课桌 <span class="badge">v1.7.1.0</span></h1>
+  <div class="sub">把「六年级数学」扩展为 六年级、九年级 的全学科学习 + 教材版本 + 年级选择 + 逐科通关解锁。</div>
+
+  <h2>一、本次新增</h2>
+  <div class="card">
+    <table>
+      <tr><th style="width:150px">能力</th><th>说明</th></tr>
+      <tr><td><b>学科覆盖</b></td><td>六年级：语文、数学、英语、科学、道德与法治（5 科）；九年级：语文、数学、英语、物理、化学、道德与法治、历史（7 科）。共 <b>12 个学科 · 64 个知识点 · 567 道题</b>。</td></tr>
+      <tr><td><b>教材版本</b></td><td>每科提供真实存在的版本：语文/道法/历史＝人教版（部编）；数学＝人教版/北师大版/苏教版；英语＝人教版（PEP/Go for it）/外研版/译林版；物理＝人教版/北师大版/苏科版；化学＝人教版/沪教版；科学＝教科版/苏教版。</td></tr>
+      <tr><td><b>年级选择</b></td><td>首次进入先选「年级 → 学科 → 教材版本」。年级不设前置条件，<b>可以直接跳级</b>（如直接选九年级）。</td></tr>
+      <tr><td><b>逐科解锁</b></td><td>当前学科通关后，才能换另一个学科或换年级；换版本随时可换（掌握度按知识点存储，跨版本通用，不会清零）。</td></tr>
+    </table>
+  </div>
+
+  <h2>二、通关标准（掌握度判定）</h2>
+  <div class="card">
+    <p style="color:var(--ink2)">掌握度以<b>知识点</b>为最小单位记录。一个单元先「初通」，再「复核」转「已掌握」；全部知识点掌握 + 综合测试达标 = 学科通关。</p>
+    <table>
+      <tr><th style="width:130px">层级</th><th>要求</th><th style="width:130px">状态标签</th></tr>
+      <tr><td>单元·初通</td><td>① 单元内题目 <b>100%</b> 做过一遍；② 累计正确率 ≥ <b>80%</b>；③ 每个知识点<b>连对 ≥ 2 题</b>（答错即清零，防止蒙对）。</td><td><span class="pill r">待复核</span></td></tr>
+      <tr><td>单元·已掌握</td><td>初通后再完成一轮<b>复核</b>：只做错题 + 随机抽检，该知识点本轮回正确率 ≥ <b>90%</b>（抽样不足 3 题不判定）。</td><td><span class="pill m">已掌握</span></td></tr>
+      <tr><td>学科·通关</td><td>全部知识点已掌握 + <b>综合测试</b>（跨单元 20 题）正确率 ≥ <b>90%</b>。</td><td><span class="pill m">已通关</span></td></tr>
+    </table>
+    <p style="margin-top:12px;color:var(--ink2)"><b>防刷题：</b>单题作答少于 <b>3.5 秒</b>且答对的，只记「做过」，不计入正确率与连对——快速乱点凑不出掌握度。综合测试要求有效作答 ≥ 10 题才判定。</p>
+  </div>
+
+  <h2>三、界面与流程</h2>
+  <div class="grid">
+    <div class="cell"><b>引导页（首次）</b><span>年级 → 学科 → 教材版本，三列卡片式选择，选定后进入首页。</span></div>
+    <div class="cell"><b>学习地图</b><span>当前学科全部单元、掌握状态、通关标准、综合测试入口，以及换学科/换年级/换版本。</span></div>
+    <div class="cell"><b>单元微课</b><span>每个单元按知识点生成 2 页讲解（概念/方法 + 易错点），看完才进练习。</span></div>
+    <div class="cell"><b>练习 / 复核 / 综合测试</b><span>三种轮次共用答题页；数理化用数字键盘，语文英语用文字输入。</span></div>
+    <div class="cell"><b>结果页</b><span>本轮正确率、有效/快速作答、单元覆盖率、知识点初通/掌握进度。</span></div>
+    <div class="cell"><b>通关页</b><span>学科通关后引导换学科 / 换年级（含跳级）。</span></div>
+  </div>
+
+  <h2>四、家长端</h2>
+  <div class="card">
+    <ul>
+      <li><b>学习计划卡</b>：查看/切换 年级、学科、教材版本（家长切换不受通关限制）；「重新走一次首次选择」保留已掌握知识点。</li>
+      <li><b>验收演示</b>：一键把当前学科标为已掌握，用于验收「通关 → 换学科/换年级」这条流程。</li>
+      <li><b>清空学习进度</b>：重置知识点掌握度、单元记录、综合测试结果。</li>
+    </ul>
+  </div>
+
+  <div class="foot">小课桌 · k6-desk · 构建产物 k6-desk-v1.7.1.0.apk（versionCode 12）· 本地无 Gradle 构建</div>
+</div>
+</body>
+</html>

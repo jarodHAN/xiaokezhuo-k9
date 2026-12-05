@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>三视图还原立体图形 · 动画讲解</title>
+<style>
+  :root{
+    --orange:#FF6B35;--orange-l:#FFB08A;--orange-d:#E85A28;
+    --green:#3D9970;--green-l:#79C8A3;--green-d:#2E7D5B;
+    --ink:#0A0A0A;--sub:#3D3D3D;--cream:#F5F0E8;--line:#E5E5E5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#0d0d0d;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1080px;height:1920px;position:relative;background:#fff;overflow:hidden;
+    box-shadow:0 30px 100px rgba(0,0,0,.65);transform-origin:center center;flex:none}
+  .scene{position:absolute;inset:0;opacity:0;transition:opacity .45s ease;pointer-events:none}
+  .scene.on{opacity:1}
+  .kicker{position:absolute;left:72px;top:60px;font-size:28px;font-weight:500;
+    color:var(--orange);letter-spacing:2px}
+  .h1{position:absolute;left:72px;top:108px;width:936px;font-size:64px;font-weight:700;
+    color:var(--ink);line-height:1.22}
+  .caption{position:absolute;left:72px;top:1560px;width:936px;height:180px;background:#0A0A0A;
+    border-radius:24px;display:flex;align-items:center;padding:0 40px}
+  .caption p{color:#fff;font-size:36px;line-height:1.42}
+
+  /* 田字格 */
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .grid2 i{display:block;background:var(--orange);border-radius:12px}
+  .tg{opacity:0;transform:translateY(18px) scale(.94);
+    transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.3,1.15)}
+  .tg.in{opacity:1;transform:none}
+
+  /* 视图卡 */
+  .vcard{position:absolute;width:280px;background:#fff;border:2px solid var(--line);
+    border-radius:24px;padding:28px 36px 0;height:330px;
+    opacity:0;transform:translateY(26px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.3,1.1)}
+  .vcard.in{opacity:1;transform:none}
+  .vcard .g{width:208px;height:208px}
+  .vcard b{display:block;text-align:center;margin-top:22px;font-size:32px;font-weight:500;color:var(--ink)}
+
+  /* 立方体 */
+  .cubes{position:absolute;left:380px;top:420px;width:320px;height:453px}
+  .cube{opacity:0;transform:translateY(-10px);transform-box:fill-box;
+    transition:opacity .34s ease,transform .42s cubic-bezier(.2,.9,.3,1.18)}
+  .cube.in{opacity:1;transform:translateY(0)}
+
+  /* 答案卡 */
+  .acard{position:absolute;top:520px;width:452px;height:520px;background:#fff;border-radius:28px;
+    border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;opacity:0;transform:translateY(40px) scale(.96);
+    transition:opacity .5s ease,transform .55s cubic-bezier(.2,.9,.3,1.15)}
+  .acard.in{opacity:1;transform:none}
+  .acard em{font-style:normal;font-size:36px;font-weight:700;letter-spacing:4px}
+  .acard strong{font-size:150px;font-weight:700;line-height:1}
+  .acard span{font-size:32px;color:var(--sub)}
+
+  /* 控制条 */
+  #ctrl{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:10px;
+    align-items:center;background:rgba(20,20,20,.82);backdrop-filter:blur(12px);
+    padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+    opacity:0;transition:opacity .4s ease;z-index:20}
+  #ctrl.show{opacity:1}
+  #ctrl button{background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:999px;
+    padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit}
+  #ctrl button:hover{background:rgba(255,255,255,.2)}
+  #dots{display:flex;gap:6px;padding:0 6px}
+  #dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .3s}
+  #dots i.on{background:var(--orange);width:20px;border-radius:999px}
+
+  /* 封面 */
+  #cover{position:fixed;inset:0;background:rgba(8,8,8,.94);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:22px;z-index:30;transition:opacity .5s ease}
+  #cover.hide{opacity:0;pointer-events:none}
+  #cover h1{color:#fff;font-size:30px;font-weight:700;letter-spacing:1px}
+  #cover p{color:#9a9a9a;font-size:14px}
+  #startBtn{margin-top:8px;background:var(--orange);color:#fff;border:0;border-radius:999px;
+    padding:14px 38px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;
+    transition:transform .2s ease,box-shadow .3s ease}
+  #startBtn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,107,53,.4)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage"></div>
+</div>
+
+<div id="ctrl">
+  <button id="prev">上一步</button>
+  <button id="toggle">暂停</button>
+  <button id="next">下一步</button>
+  <button id="replay">重播</button>
+  <span id="dots"></span>
+</div>
+
+<div id="cover">
+  <h1>三视图还原立体图形</h1>
+  <p>8 步动画 · 约 47 秒 · 含语音讲解</p>
+  <button id="startBtn">开始播放</button>
+</div>
+
+<audio id="voice" preload="auto"></audio>
+
+<script>
+/* ---------- 数据 ---------- */
+const ORANGE = ['#FFB08A', '#FF6B35', '#E85A28'];
+const GREEN  = ['#79C8A3', '#3D9970', '#2E7D5B'];
+const OUTLINE = ['#FFF3EA', '#F6E2D2', '#EFD6C2'];
+
+const A = 30, B = 15, C = 32, HH = C;   // 层间偏移 = 单块高度
+
+function cubeSVG(x, y, z, col, dashed) {
+  const sx = 60 + (x - y) * A;
+  const sy = 55 + (x + y) * B - z * HH;
+  const dash = dashed ? " stroke-dasharray='5 4'" : "";
+  const stroke = dashed ? '#FF6B35' : '#FFFFFF';
+  const w = dashed ? 1.4 : 2;
+  return `<g class="cube" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round"${dash}>
+    <path d="M${sx},${sy} L${sx+A},${sy+B} L${sx},${sy+2*B} L${sx-A},${sy+B} Z" fill="${col[0]}"/>
+    <path d="M${sx-A},${sy+B} L${sx},${sy+2*B} L${sx},${sy+2*B+C} L${sx-A},${sy+B+C} Z" fill="${col[1]}"/>
+    <path d="M${sx+A},${sy+B} L${sx},${sy+2*B} L${sx},${sy+2*B+C} L${sx+A},${sy+B+C} Z" fill="${col[2]}"/>
+  </g>`;
+}
+
+/* 按 x+y+z 升序，保证遮挡正确 */
+const BASE4 = [[0,0,0],[0,1,0],[1,0,0],[1,1,0]];
+const FULL8 = [[0,0,0],[0,1,0],[1,0,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];
+const SIX   = [[0,0,0],[0,1,0],[1,0,0],[1,1,0],[0,1,1],[1,0,1]];
+
+function cubeSet(list, colFn, dashed) {
+  return list.map(p => cubeSVG(p[0], p[1], p[2], colFn(p), dashed)).join('');
+}
+
+/* ---------- 场景模板 ---------- */
+const CAPS = [
+  '妙妙用小正方体搭了一个立体图形，从三个方向看，形状竟然完全一样。',
+  '从上面、正面、左面看，都是四个小正方形拼成的田字格。',
+  '这说明，这个立体图形，一定藏在一个 2×2×2 的小空间里。',
+  '先看最多的情况：底层的四个位置，全部铺满。',
+  '第二层也全部铺满，三个视图依然不变，最多就是八个。',
+  '再看最少：底层同样要铺满四个，保证从上面看是完整的田字格。',
+  '第二层只需要在对角放两个，正面和左面的第二行，就都补齐了。',
+  '所以，最少需要六个，最多需要八个。'
+];
+
+const KICKERS = [
+  '三视图还原 · 动画讲解',
+  '第 1 步 · 看清三个方向',
+  '第 2 步 · 锁定空间范围',
+  '第 3 步 · 求最多',
+  '第 3 步 · 求最多',
+  '第 4 步 · 求最少',
+  '第 4 步 · 求最少',
+  '结论'
+];
+
+const TITLES = [
+  '三视图还原立体图形',
+  '三个方向，同一个形状',
+  '它一定藏在这个小空间里',
+  '最多：底层先铺满',
+  '最多：八块全满',
+  '最少：底层也要满',
+  '最少：顶层对角两块',
+  '最少六个，最多八个'
+];
+
+function gridHTML(size, cls) {
+  return `<div class="grid2 ${cls}" style="width:${size}px;height:${size}px">
+    <i></i><i></i><i></i><i></i></div>`;
+}
+
+let scenesHTML = [];
+
+/* 0 封面 */
+scenesHTML.push(`
+  <div class="sub" style="top:250px;font-size:40px">从上面、正面、左面看，形状完全一样</div>
+  <div style="position:absolute;left:240px;top:760px;display:flex;gap:60px">
+    ${gridHTML(160,'tg')}${gridHTML(160,'tg')}${gridHTML(160,'tg')}
+  </div>
+  <div class="big" style="top:1060px;font-size:44px;color:var(--orange)">最少要用几个？最多要用几个？</div>
+`);
+
+/* 1 三视图 */
+scenesHTML.push(`
+  <div class="vcard" style="left:72px">
+    ${gridHTML(208,'g')}<b>从上面看</b>
+  </div>
+  <div class="vcard" style="left:400px">
+    ${gridHTML(208,'g')}<b>从正面看</b>
+  </div>
+  <div class="vcard" style="left:728px">
+    ${gridHTML(208,'g')}<b>从左面看</b>
+  </div>
+  <div class="note" style="top:1150px">每个方向都是 2 × 2 = 4 个</div>
+`);
+
+/* 2 空间范围 */
+scenesHTML.push(`
+  <svg class="cubes" viewBox="0 0 120 170" preserveAspectRatio="xMidYMid meet">
+    ${cubeSet(FULL8, () => OUTLINE, true)}
+  </svg>
+  <div class="note" style="top:900px;font-size:40px;font-weight:500;color:var(--ink)">三个视图都是 2 × 2</div>
+  <div class="note" style="top:980px">所以，图形一定装在这个 2 × 2 × 2 的空间里</div>
+  <div class="big" style="top:1080px;font-size:48px;color:var(--orange)">最多只有 8 个位置</div>
+`);
+
+/* 3 最多 · 底层 */
+scenesHTML.push(`
+  <svg class="cubes" viewBox="0 0 120 170" preserveAspectRatio="xMidYMid meet">
+    ${cubeSet(BASE4, () => ORANGE, false)}
+  </svg>
+  <div class="big" style="top:930px;font-size:88px;color:var(--orange)">4 块</div>
+  <div class="note" style="top:1050px">底层四个位置，各放一个</div>
+`);
+
+/* 4 最多 · 全满 */
+scenesHTML.push(`
+  <svg class="cubes" viewBox="0 0 120 170" preserveAspectRatio="xMidYMid meet">
+    ${cubeSet(FULL8, p => (p[2] === 1 ? ORANGE : ORANGE), false)}
+  </svg>
+  <div class="big" style="top:930px;font-size:88px;color:var(--orange)">8 块</div>
+  <div class="note" style="top:1050px">第二层再铺满，一共八块</div>
+`);
+
+/* 5 最少 · 底层 */
+scenesHTML.push(`
+  <svg class="cubes" viewBox="0 0 120 170" preserveAspectRatio="xMidYMid meet">
+    ${cubeSet(BASE4, () => ORANGE, false)}
+  </svg>
+  <div class="big" style="top:930px;font-size:88px;color:var(--orange)">4 块</div>
+  <div class="note" style="top:1050px">底层同样要铺满四个</div>
+`);
+
+/* 6 最少 · 对角 */
+scenesHTML.push(`
+  <svg class="cubes" viewBox="0 0 120 170" preserveAspectRatio="xMidYMid meet">
+    ${cubeSet(SIX, p => (p[2] === 1 ? GREEN : ORANGE), false)}
+  </svg>
+  <div class="big" style="top:930px;font-size:88px;color:var(--green)">6 块</div>
+  <div class="note" style="top:1050px">第二层只需在对角放两块</div>
+`);
+
+/* 7 答案 */
+scenesHTML.push(`
+  <div class="acard" style="left:72px;border-color:var(--green)">
+    <em style="color:var(--green)">最 少 能 用</em>
+    <strong style="color:var(--green)">6</strong>
+    <span>块 · 底层 4 + 顶层对角 2</span>
+  </div>
+  <div class="acard" style="left:556px;border-color:var(--orange)">
+    <em style="color:var(--orange)">最 多 能 用</em>
+    <strong style="color:var(--orange)">8</strong>
+    <span>块 · 2 × 2 × 2 全部填满</span>
+  </div>
+`);
+
+/* ---------- 渲染 ---------- */
+const stage = document.getElementById('stage');
+const scenes = [];
+
+scenesHTML.forEach((inner, i) => {
+  const d = document.createElement('div');
+  d.className = 'scene';
+  d.innerHTML = `
+    <div class="kicker">${KICKERS[i]}</div>
+    <div class="h1">${TITLES[i]}</div>
+    ${inner}
+    <div class="caption"><p>${CAPS[i]}</p></div>
+  `;
+  stage.appendChild(d);
+  scenes.push(d);
+});
+
+const dots = document.getElementById('dots');
+scenes.forEach(() => dots.appendChild(document.createElement('i')));
+const dotEls = [...dots.children];
+
+/* ---------- 播放控制 ---------- */
+const voice = document.getElementById('voice');
+const AUDIO = ['01','02','03','04','05','06','07','08'];
+let cur = -1;
+let timers = [];
+let playing = false;
+let started = false;
+
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const clearTimers = () => { timers.forEach(clearTimeout); timers = []; };
+
+function fillCubes(scene, stepMs) {
+  const gs = scene.querySelectorAll('.cube');
+  gs.forEach((g, i) => later(() => g.classList.add('in'), 260 + i * stepMs));
+}
+
+function runAnim(i) {
+  const sc = scenes[i];
+  if (i === 0) {
+    sc.querySelectorAll('.tg').forEach((g, k) => later(() => g.classList.add('in'), 350 + k * 150));
+  } else if (i === 1) {
+    sc.querySelectorAll('.vcard').forEach((c, k) => later(() => c.classList.add('in'), 250 + k * 280));
+  } else if (i === 2) {
+    fillCubes(sc, 150);
+  } else if (i === 3 || i === 5) {
+    fillCubes(sc, 260);
+  } else if (i === 4) {
+    fillCubes(sc, 190);
+  } else if (i === 6) {
+    fillCubes(sc, 340);
+  } else if (i === 7) {
+    sc.querySelectorAll('.acard').forEach((c, k) => later(() => c.classList.add('in'), 300 + k * 380));
+  }
+}
+
+function resetScene(i) {
+  const sc = scenes[i];
+  sc.querySelectorAll('.in').forEach(n => n.classList.remove('in'));
+}
+
+function goStep(i, autoAdvance) {
+  if (i < 0 || i >= scenes.length) return;
+  clearTimers();
+  scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+  dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+
+  resetScene(i);
+  cur = i;
+
+  voice.src = `audio/${AUDIO[i]}.m4a`;
+  voice.currentTime = 0;
+  if (playing) {
+    voice.play().catch(() => {});
+  }
+  runAnim(i);
+
+  if (autoAdvance) {
+    voice.onended = () => {
+      if (!playing) return;
+      if (cur < scenes.length - 1) later(() => goStep(cur + 1, true), 550);
+      else finish();
+    };
+  }
+}
+
+function finish() {
+  playing = false;
+  document.getElementById('toggle').textContent = '播放';
+}
+
+function start() {
+  document.getElementById('cover').classList.add('hide');
+  document.getElementById('ctrl').classList.add('show');
+  started = true;
+  playing = true;
+  document.getElementById('toggle').textContent = '暂停';
+  goStep(0, true);
+}
+
+document.getElementById('startBtn').onclick = start;
+
+document.getElementById('toggle').onclick = () => {
+  if (!started) { start(); return; }
+  playing = !playing;
+  document.getElementById('toggle').textContent = playing ? '暂停' : '播放';
+  if (playing) {
+    voice.play().catch(() => {});
+    // 继续推进：若当前音频已结束，直接进入下一步
+    if (voice.ended) goStep(cur + 1, true);
+  } else {
+    voice.pause();
+  }
+};
+
+document.getElementById('next').onclick = () => {
+  if (!started) { start(); return; }
+  playing = true;
+  document.getElementById('toggle').textContent = '暂停';
+  voice.pause();
+  goStep(Math.min(cur + 1, scenes.length - 1), true);
+};
+
+document.getElementById('prev').onclick = () => {
+  if (!started) { start(); return; }
+  playing = true;
+  document.getElementById('toggle').textContent = '暂停';
+  voice.pause();
+  goStep(Math.max(cur - 1, 0), true);
+};
+
+document.getElementById('replay').onclick = () => {
+  playing = true;
+  document.getElementById('toggle').textContent = '暂停';
+  voice.pause();
+  goStep(0, true);
+};
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); document.getElementById('toggle').click(); }
+  if (e.code === 'ArrowRight') document.getElementById('next').click();
+  if (e.code === 'ArrowLeft') document.getElementById('prev').click();
+});
+
+/* ---------- 自适应缩放 ---------- */
+function fit() {
+  const s = Math.min(window.innerWidth / 1080, (window.innerHeight - 70) / 1920);
+  stage.style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', fit);
+fit();
+</script>
+</body>
+</html>

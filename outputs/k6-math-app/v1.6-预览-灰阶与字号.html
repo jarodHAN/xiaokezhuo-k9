@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>K6 v1.6 预览 · 灰阶加深与字号上浮</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;
+    background:#F4F6FB;color:#1A1E29;padding:36px 40px 64px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+  .kicker{font-size:11px;letter-spacing:.2em;color:#6C7488;text-transform:uppercase}
+  h1{font-size:31px;line-height:1.3;font-weight:700;margin-top:10px;letter-spacing:-.015em}
+  h1 small{display:block;font-size:15px;font-weight:400;color:#454D5F;margin-top:10px;letter-spacing:0;line-height:1.6}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:11.5px;color:#454D5F;background:#fff;border:1px solid #E7EAF2;border-radius:999px;padding:4px 11px}
+  .chip b{color:#1A1E29}
+  .chip.hot{background:#FFF0E8;border-color:#FFD9C6;color:#9A4A16}
+  .rule{height:1px;background:#E7EAF2;margin:26px 0 8px}
+
+  h2{font-size:19px;font-weight:700;margin:34px 0 4px}
+  h2 .idx{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;
+    border-radius:7px;background:#1A1E29;color:#fff;font-size:12px;margin-right:10px;vertical-align:2px}
+  p.lead{font-size:13.5px;color:#454D5F;line-height:1.75;margin:8px 0 16px}
+
+  /* 对比 */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:#fff;border:1px solid #E7EAF2;border-radius:14px;overflow:hidden;
+        box-shadow:0 8px 22px rgba(26,30,41,.06)}
+  .card .head{display:flex;align-items:baseline;gap:9px;padding:12px 14px;border-bottom:1px solid #F1F3F9}
+  .card .head b{font-size:13px}
+  .card .head span{font-size:11.5px;color:#6C7488}
+  .card img{display:block;width:100%}
+  .tagv{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.02em}
+  .tagv.old{background:#F1F3F9;color:#6C7488}
+  .tagv.new{background:#EAEEFF;color:#2E4191}
+
+  /* 亮度模拟 */
+  .dim{filter:brightness(.52) saturate(.92)}
+  .dimnote{font-size:11.5px;color:#8A5A00;background:#FFF6E3;border:1px solid #F5DFB0;
+           border-radius:8px;padding:8px 11px;margin:12px 0 0;line-height:1.6}
+  .dimnote b{color:#8A5A00}
+
+  /* 色值 */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;
+        border:1px solid #E7EAF2;font-size:13px;margin-top:6px}
+  th{background:#FAFBFE;text-align:left;font-weight:600;color:#454D5F;font-size:11.5px;
+     letter-spacing:.04em;padding:11px 14px;border-bottom:1px solid #E7EAF2}
+  td{padding:11px 14px;border-bottom:1px solid #F1F3F9;vertical-align:middle;line-height:1.55}
+  tr:last-child td{border-bottom:none}
+  .sw{width:34px;height:20px;border-radius:5px;display:inline-block;vertical-align:-5px;border:1px solid rgba(0,0,0,.08)}
+  code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11.5px;background:#F1F3F9;
+       border-radius:5px;padding:1.5px 5px;color:#2E4191}
+  .arrow{color:#98A0B3;padding:0 6px}
+
+  .zoombox{background:#fff;border:1px solid #E7EAF2;border-radius:14px;overflow:hidden;margin-top:16px}
+  .zrow{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid #F1F3F9}
+  .zrow:last-child{border-bottom:none}
+  .zlabel{flex:none;width:150px;font-size:11.5px;line-height:1.5}
+  .zlabel b{display:block;font-size:12px;margin-bottom:2px}
+  .zlabel.old b{color:#8A5A00}
+  .zlabel.new b{color:#0B7A58}
+  .zlabel code{background:transparent;padding:0;color:#6C7488}
+  .zrow img{display:block;width:calc(100% - 164px);border:1px solid #F1F3F9;border-radius:8px}
+
+  .box{border-radius:12px;padding:14px 18px;font-size:13px;line-height:1.72;margin-top:14px}
+  .box .t{font-weight:700;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:5px}
+  .box.ok{background:#E4F6EF;color:#0B7A58;border:1px solid #B7E3D2}
+  .box.warn{background:#FFF6E3;color:#8A5A00;border:1px solid #F5DFB0}
+  .box b{font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Preview · 未安装到平板</div>
+  <h1>v1.6 效果预览：灰阶加深 + 字号上浮一档
+    <small>四张图全部来自同一台平板模拟器、同一分辨率、同一字号档，所以左右唯一的差别就是这次改的东西。</small>
+  </h1>
+
+  <div class="meta">
+    <span class="chip">改前 <b>v1.5.0</b></span>
+    <span class="chip">改后 <b>v1.6.0</b></span>
+    <span class="chip">灰阶 <b>提高对比度</b></span>
+    <span class="chip">字号 <b>整体 ×1.15</b></span>
+    <span class="chip hot">平板未更新</span>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2><span class="idx">01</span>先只看灰阶（字号同为 1.0）</h2>
+  <p class="lead">两张图字号完全一样，唯一变量是灰的颜色。重点看三处最浅的灰：「4 分钟 · 已知一个数的几分之几」、「已完成 0 题」、「小宇 · 六年级」。</p>
+
+  <div class="pair">
+    <div class="card">
+      <div class="head"><span class="tagv old">改前</span><b>v1.5.0</b><span>字号 1.0 · 旧灰阶</span></div>
+      <img src="screens/28-v15-samefont.png" alt="改前">
+    </div>
+    <div class="card">
+      <div class="head"><span class="tagv new">改后</span><b>v1.6.0</b><span>字号 1.0 · 新灰阶</span></div>
+      <img src="screens/29-v16-samefont.png" alt="改后">
+    </div>
+  </div>
+
+  <div class="zoombox">
+    <div class="zrow">
+      <div class="zlabel old"><b>改前</b><code>#98A0B3</code></div>
+      <img src="screens/31-zoom-old.png" alt="改前放大">
+    </div>
+    <div class="zrow">
+      <div class="zlabel new"><b>改后</b><code>#6C7488</code></div>
+      <img src="screens/32-zoom-new.png" alt="改后放大">
+    </div>
+  </div>
+  <div class="dimnote" style="background:#E4F6EF;border-color:#B7E3D2;color:#0B7A58">
+    这三行是同一块区域放大后的样子。原来那行副标在白底上几乎"浮"起来，加深之后落回纸面上了。
+  </div>
+
+  <h2><span class="idx">02</span>同一组图，压到 52% 亮度</h2>
+  <p class="lead">自动亮度在阴天、傍晚、孩子侧躺时会掉得很低。只把上面两张图压暗，这就是"看不清"的真实场景。</p>
+
+  <div class="pair">
+    <div class="card">
+      <div class="head"><span class="tagv old">改前</span><b>v1.5.0</b><span>52% 亮度</span></div>
+      <img class="dim" src="screens/28-v15-samefont.png" alt="改前-暗">
+    </div>
+    <div class="card">
+      <div class="head"><span class="tagv new">改后</span><b>v1.6.0</b><span>52% 亮度</span></div>
+      <img class="dim" src="screens/29-v16-samefont.png" alt="改后-暗">
+    </div>
+  </div>
+
+  <div class="dimnote"><b>还是不够？</b>把 CSS 亮度压到 40% 时，改前的副标基本糊成一片，改后仍能辨认——这正是这次加深灰阶的意义。截图本身不发光，真实屏幕上的差距会比这里更明显。</div>
+
+  <h2><span class="idx">03</span>再看字号（灰阶相同，1.0 → 1.15）</h2>
+  <p class="lead">四档改成 <b>标准 1.0 / 大 1.15 / 特大 1.30 / 超大 1.45</b>，默认落在「大」——也就是整体比原来大一号。下图是 1.0 与 1.15 的差别。</p>
+
+  <div class="pair">
+    <div class="card">
+      <div class="head"><span class="tagv old">字号 1.0</span><b>「标准」</b><span>卡片高 104dp</span></div>
+      <img src="screens/29-v16-samefont.png" alt="字号1.0">
+    </div>
+    <div class="card">
+      <div class="head"><span class="tagv new">字号 1.15</span><b>「大」· 默认</b><span>卡片高 119dp</span></div>
+      <img src="screens/30-v16-large.png" alt="字号1.15">
+    </div>
+  </div>
+
+  <h2 style="margin-top:38px"><span class="idx">04</span>最大档「超大」（1.45×）</h2>
+  <p class="lead">这是四档里的上限，用来确认"放大到极限也不崩"。卡片长到 144dp、选项长到 110dp，仍无裁切。</p>
+
+  <div class="pair">
+    <div class="card">
+      <div class="head"><b>首页 · 超大</b><span>任务卡 104 → 144dp</span></div>
+      <img src="screens/25-v16-home-xl.png" alt="超大首页">
+    </div>
+    <div class="card">
+      <div class="head"><b>答题页 · 超大</b><span>选项 76 → 110dp</span></div>
+      <img src="screens/26-v16-quiz-xl.png" alt="超大答题">
+    </div>
+  </div>
+
+  <h2><span class="idx">05</span>改了哪几个色值</h2>
+  <p class="lead">四档灰的取舍全部集中在 <code>Ui.INK2 / INK3</code> 与锁定页三处。注意深色锁定页是反过来的——灰要往亮走，不是往深走。</p>
+
+  <table>
+    <thead><tr><th style="width:22%">用途</th><th>改前</th><th>改后</th><th style="width:26%">说明</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>辅助文字</b><br><span style="font-size:11.5px;color:#6C7488">INK3</span></td>
+        <td><span class="sw" style="background:#98A0B3"></span> <code>#98A0B3</code></td>
+        <td><span class="sw" style="background:#6C7488"></span> <code>#6C7488</code></td>
+        <td>加深最多。对白底对比度 <b>2.5 → 4.9</b></td>
+      </tr>
+      <tr>
+        <td><b>正文灰</b><br><span style="font-size:11.5px;color:#6C7488">INK2</span></td>
+        <td><span class="sw" style="background:#5A6377"></span> <code>#5A6377</code></td>
+        <td><span class="sw" style="background:#454D5F"></span> <code>#454D5F</code></td>
+        <td>对白底 <b>6.3 → 8.4</b>，已接近正文</td>
+      </tr>
+      <tr>
+        <td><b>锁定页副标</b><br><span style="font-size:11.5px;color:#6C7488">深底</span></td>
+        <td><span class="sw" style="background:#8E97AB"></span> <code>#8E97AB</code></td>
+        <td><span class="sw" style="background:#ACB5C8"></span> <code>#ACB5C8</code></td>
+        <td>深色页要<b>提亮</b>，方向相反</td>
+      </tr>
+      <tr>
+        <td><b>锁定页说明</b><br><span style="font-size:11.5px;color:#6C7488">深底</span></td>
+        <td><span class="sw" style="background:#6E7891"></span> <code>#6E7891</code></td>
+        <td><span class="sw" style="background:#9099AE"></span> <code>#9099AE</code></td>
+        <td>「查看今日报告」那行</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box ok">
+    <div class="t">一句话结论</div>
+    浅底灰全部加深、深底灰全部提亮，一致方向是<b>提高对比度</b>。副作用是界面比原来"重"一点，浅灰那种轻飘感会减弱——这是可读性换来的代价。
+  </div>
+
+  <div class="box warn">
+    <div class="t">还没做，等你确认</div>
+    这版<b>没有装到平板上</b>，平板仍是 v1.5.0。你看完说「可以」，我再覆盖安装并做一轮真机验收；如果要调回去（比如觉得加深过头、或字号太大），也直接说，我改回去再出图。
+  </div>
+
+</div>
+</body>
+</html>

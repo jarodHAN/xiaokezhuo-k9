@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>小课桌 K6 · GitHub 同类项目调研</title>
+<style>
+  :root{
+    --paper:#FBFAF7; --paper-2:#F4F2EC; --ink:#191B21; --ink-2:#4A4F5C; --ink-3:#7A8090;
+    --line:#E3DFD5; --line-2:#CFC9BB;
+    --indigo:#2E4BCC; --indigo-soft:#E8ECFB; --clay:#C0552F; --clay-soft:#FBEDE6;
+    --jade:#1C7357; --jade-soft:#E4F2EC; --amber:#A9720C; --amber-soft:#FAF0D8;
+    --red:#A82A1E; --red-soft:#FAE6E3;
+    --serif:"Songti SC","Source Han Serif SC",Georgia,serif;
+    --sans:"PingFang SC","HarmonyOS Sans SC",system-ui,sans-serif;
+    --mono:"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+       font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:0 48px 110px}
+
+  header{padding:70px 0 38px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .kicker{font-size:11px;letter-spacing:.3em;color:var(--clay);font-weight:600}
+  h1{font-family:var(--serif);font-size:38px;line-height:1.3;margin:16px 0 0}
+  .sub{font-size:16px;color:var(--ink-2);margin-top:14px;max-width:700px;line-height:1.8}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .chip{font-size:11.5px;padding:5px 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);background:#fff}
+  .chip b{color:var(--ink);font-weight:600}
+
+  section{padding-top:48px}
+  h2{font-family:var(--serif);font-size:24px;margin:0 0 6px;display:flex;align-items:baseline;gap:12px}
+  h2 .idx{font-size:11px;letter-spacing:.16em;color:#fff;background:var(--ink);padding:2px 7px;border-radius:3px;font-weight:600;transform:translateY(-3px);font-family:var(--sans)}
+  .lead{color:var(--ink-3);font-size:13.5px;margin:0 0 22px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  h3{font-size:16px;font-weight:600;margin:30px 0 10px}
+  h3::before{content:"";display:inline-block;width:6px;height:6px;background:var(--clay);margin-right:9px;transform:translateY(-2px)}
+  p{margin:10px 0;color:var(--ink-2)}
+  strong{color:var(--ink);font-weight:600}
+  a{color:var(--indigo);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:12.5px;background:var(--paper-2);padding:1px 5px;border-radius:4px;color:var(--clay)}
+
+  .callout{border:1px solid var(--line);border-left:3px solid var(--indigo);background:#fff;
+           padding:15px 20px;margin:18px 0;border-radius:0 6px 6px 0}
+  .callout .t{font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--indigo);margin-bottom:5px}
+  .callout p{margin:4px 0;font-size:14px}
+  .callout.risk{border-left-color:var(--red)} .callout.risk .t{color:var(--red)}
+  .callout.warn{border-left-color:var(--amber)} .callout.warn .t{color:var(--amber)}
+  .callout.ok{border-left-color:var(--jade)} .callout.ok .t{color:var(--jade)}
+
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:12.8px;line-height:1.6}
+  th{text-align:left;background:var(--paper-2);padding:8px 10px;border-bottom:1px solid var(--line-2);font-size:12px;font-weight:600}
+  td{padding:9px 10px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:top}
+  td.repo{font-family:var(--mono);font-size:11.5px;color:var(--indigo);white-space:nowrap}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+
+  .lic{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;letter-spacing:.02em}
+  .lic.ok{background:var(--jade-soft);color:var(--jade)}
+  .lic.mid{background:var(--amber-soft);color:var(--amber)}
+  .lic.bad{background:var(--red-soft);color:var(--red)}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+  .card{border:1px solid var(--line);background:#fff;border-radius:8px;padding:18px 20px;position:relative}
+  .card.hot{border-color:var(--indigo);box-shadow:0 6px 22px rgba(46,75,204,.08)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card .name{font-family:var(--mono);font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-all}
+  .card .stars{font-size:11.5px;color:var(--amber);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .card .tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .card .tag{font-size:10px;padding:1px 7px;border-radius:3px;background:var(--paper-2);color:var(--ink-3);letter-spacing:.03em}
+  .card .desc{font-size:12.8px;color:var(--ink-2);margin:10px 0 0;line-height:1.7}
+  .card dl{margin:12px 0 0;font-size:12.5px}
+  .card dt{color:var(--ink-3);font-size:10.5px;letter-spacing:.1em;margin-top:9px}
+  .card dd{margin:2px 0 0;color:var(--ink-2);line-height:1.7}
+  .card dd.warn{color:var(--red)}
+  .card dd.use{color:var(--jade)}
+
+  .verdict{border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:4px 0;margin:20px 0}
+  .verdict .row{display:flex;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line)}
+  .verdict .row:last-child{border-bottom:0}
+  .verdict .k{flex:0 0 116px;font-size:12.5px;color:var(--ink-3);letter-spacing:.04em;padding-top:2px}
+  .verdict .v{font-size:13.5px;color:var(--ink-2);line-height:1.75}
+  .verdict .v b{color:var(--ink)}
+
+  .foot{margin-top:60px;padding-top:20px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between}
+  @media (max-width:900px){.wrap{padding:0 22px 80px}.cards{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">ECOSYSTEM SCAN</div>
+  <h1>GitHub 同类项目调研</h1>
+  <p class="sub">
+    围绕「Android 设备锁定 + 时长管控 + 小学练习」三条线，检索了 13 组关键词、112 个去重仓库。
+    结论是：<b>可复用的零件很多，但没有任何一个仓库能直接当产品用</b>。
+  </p>
+  <div class="meta">
+    <span class="chip">检索日期 <b>2026-12-01</b></span>
+    <span class="chip">关键词 <b>13 组</b></span>
+    <span class="chip">去重仓库 <b>112</b></span>
+    <span class="chip">深评 <b>6 个</b></span>
+  </div>
+</header>
+
+<!-- 01 结论 -->
+<section>
+  <h2><span class="idx">01</span>四条结论</h2>
+  <p class="lead">先说能不能抄近路，再说怎么抄。</p>
+
+  <div class="callout">
+    <div class="t">结论 1 · 没有"开箱即用"的同类</div>
+    <p>GitHub 上「kiosk / Device Owner」类项目有上百个，但它们解决的是<b>"把设备锁成一块屏"</b>；
+    我们要的是<b>"把设备锁成一个学习任务"</b>——任务完成度决定解锁时长，这层业务闭环没有任何开源实现。</p>
+  </div>
+
+  <div class="callout ok">
+    <div class="t">结论 2 · 三块零件可以白拿</div>
+    <p>① DPC 能力与配网流程 → <b>android-testdpc</b>（官方，Apache-2.0）；
+    ② 最小可跑的锁定实现 → <b>mrugacz95/kiosk</b>（MIT，约 300 行）；
+    ③ 产品级稳定性实践 → <b>freekiosk</b>（MIT，含远程控制与自恢复）。</p>
+  </div>
+
+  <div class="callout warn">
+    <div class="t">结论 3 · 唯一同构的业务原型在电视上</div>
+    <p><b>mtvtopcom/quizgate-tv</b>：「到点弹题、答对换时长、断电不丢时、重启接续」——与我们 PRD 第 5 章的模型几乎一一对应。
+    它只有 11 星，但它的 CHANGELOG 等于一份现成的需求演进史，值得逐条读。</p>
+  </div>
+
+  <div class="callout risk">
+    <div class="t">结论 4 · 中文小学题库基本是空白</div>
+    <p>「小学数学 口算」只有 15 个仓库、最高 3 星，且多是<b>出题打印工具</b>而非题库系统。
+    这意味着内容侧没有开源可蹭，PRD 里"题库即壁垒"的判断被验证；同时也说明竞品的技术门槛同样在内容上。</p>
+  </div>
+</section>
+
+<!-- 02 全景 -->
+<section>
+  <h2><span class="idx">02</span>全景分类</h2>
+  <p class="lead">按"离我们多远"排，从最远的 MDM 到最近的答题续时。</p>
+
+  <h3>2.1 A 类 · 设备锁定与 DPC（直接可用）</h3>
+  <table>
+    <thead><tr><th>仓库</th><th class="num">★</th><th>语言</th><th>许可</th><th>最近更新</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td class="repo">googlesamples/android-testdpc</td><td class="num">1093</td><td>Java</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-11-30</td><td>Google 官方 DPC 样例，能力最全</td></tr>
+      <tr><td class="repo">RushB-fr/freekiosk</td><td class="num">781</td><td>TS / Kotlin</td><td><span class="lic ok">MIT</span></td><td>2026-11-30</td><td>产品级 kiosk 平台，已上 Play</td></tr>
+      <tr><td class="repo">nktnet1/webview-kiosk</td><td class="num">323</td><td>Kotlin</td><td><span class="lic bad">AGPL-3.0</span></td><td>2026-11-30</td><td>把设备锁成单个网页</td></tr>
+      <tr><td class="repo">mrugacz95/kiosk</td><td class="num">308</td><td>Kotlin</td><td><span class="lic ok">MIT</span></td><td>2026-09-11</td><td>Lock Task 最小示例</td></tr>
+      <tr><td class="repo">andreasschrade/android-kiosk-mode</td><td class="num">203</td><td>Java</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-04-07</td><td>早期 kiosk 示例，代码偏旧</td></tr>
+      <tr><td class="repo">osamaalek/Kiosk-Launcher</td><td class="num">105</td><td>Kotlin</td><td><span class="lic mid">无许可</span></td><td>2026-11-22</td><td>把应用变成桌面，开机直进</td></tr>
+      <tr><td class="repo">chieftechnicalwizard/AREOLE-DPC-HWTF</td><td class="num">34</td><td>Python</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-12-01</td><td>自助二维码配网 Device Owner</td></tr>
+      <tr><td class="repo">ShalomMaman/android-lockdown-dpc</td><td class="num">6</td><td>Java</td><td><span class="lic bad">AGPL-3.0</span></td><td>2026-11-26</td><td>DO + 应用白名单</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 B 类 · 家长管控与屏幕时长</h3>
+  <table>
+    <thead><tr><th>仓库</th><th class="num">★</th><th>语言</th><th>许可</th><th>最近更新</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td class="repo">ranaaditya/SPYZIER-APP</td><td class="num">459</td><td>Java</td><td><span class="lic ok">MIT</span></td><td>2026-11-07</td><td>家长控制全套（定位/通话/应用限制）</td></tr>
+      <tr><td class="repo">xMansour/KidSafe</td><td class="num">185</td><td>HTML</td><td><span class="lic ok">MIT</span></td><td>2026-11-30</td><td>类 Family Link 的儿童模式</td></tr>
+      <tr><td class="repo">JordyHers-org/Times-up-flutter</td><td class="num">159</td><td>Dart</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-11-02</td><td>Flutter 版家长控制</td></tr>
+      <tr><td class="repo">magrinj/expo-screen-time</td><td class="num">42</td><td>Kotlin</td><td><span class="lic ok">MIT</span></td><td>2026-11-25</td><td>RN/Expo 的 Screen Time 封装</td></tr>
+      <tr><td class="repo">Sarangem/zenwell</td><td class="num">25</td><td>Kotlin</td><td><span class="lic bad">GPL-3.0</span></td><td>2026-11-14</td><td>应用封禁 + 专注</td></tr>
+      <tr><td class="repo">ripplefocus/ripplefocus</td><td class="num">23</td><td>HTML</td><td><span class="lic mid">无许可</span></td><td>2026-12-01</td><td>15 分钟单调钟冷却防绕过</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.3 C 类 · 练习与出题</h3>
+  <table>
+    <thead><tr><th>仓库</th><th class="num">★</th><th>语言</th><th>许可</th><th>最近更新</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td class="repo">Naatsumeee/ShuaLeGeTi</td><td class="num">23</td><td>Kotlin</td><td><span class="lic ok">MIT</span></td><td>2026-12-01</td><td>OCR 题库导入 + 多模型交叉校验</td></tr>
+      <tr><td class="repo">mtvtopcom/quizgate-tv</td><td class="num">11</td><td>Java</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-12-01</td><td><b>答题续时·电视端</b>（最接近）</td></tr>
+      <tr><td class="repo">gs-apple/xiaoxue-chuti-toolbox</td><td class="num">3</td><td>Python</td><td><span class="lic mid">NOASSERTION</span></td><td>2026-11-16</td><td>小学出题/字帖，导出 PDF</td></tr>
+      <tr><td class="repo">SOF3/Mentamatics</td><td class="num">3</td><td>Java</td><td><span class="lic mid">无许可</span></td><td>2022-09-25</td><td>随机口算题生成（已停更）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.4 D 类 · MDM（规模化才需要考虑）</h3>
+  <table>
+    <thead><tr><th>仓库</th><th class="num">★</th><th>语言</th><th>许可</th><th>最近更新</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td class="repo">h-mdm/hmdm-docker</td><td class="num">133</td><td>Shell</td><td><span class="lic ok">Apache-2.0</span></td><td>2026-11-26</td><td>Headwind MDM 的一键部署镜像</td></tr>
+      <tr><td class="repo">schorschii/OCO-Server</td><td class="num">102</td><td>PHP</td><td><span class="lic bad">GPL-3.0</span></td><td>2026-11-23</td><td>终端设备编排（偏 PC 资产管理）</td></tr>
+      <tr><td class="repo">osx86/MDM</td><td class="num">29</td><td>Java</td><td><span class="lic mid">NOASSERTION</span></td><td>2026-03-20</td><td>Android/iOS 双端 MDM</td></tr>
+      <tr><td class="repo">P3consultingtech/afm</td><td class="num">3</td><td>TypeScript</td><td><span class="lic bad">AGPL-3.0</span></td><td>2026-10-30</td><td>Android Enterprise 参考实现</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 03 深评 -->
+<section>
+  <h2><span class="idx">03</span>六个值得细看的仓库</h2>
+  <p class="lead">每个都回答三个问题：它是什么、能拿什么、不能拿什么。</p>
+
+  <div class="cards">
+
+    <div class="card hot">
+      <div class="top">
+        <div class="name">googlesamples /<br>android-testdpc</div>
+        <div class="stars">★ 1093</div>
+      </div>
+      <div class="tags"><span class="tag">Java</span><span class="tag">Apache-2.0</span><span class="tag">官方</span></div>
+      <p class="desc">Google 官方的设备策略控制器样例，也是 EMM 厂商做兼容性测试的标准工具。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">三种配网方式的完整示例：<code>afw#</code> 码、二维码 JSON（含签名校验和）、ADB <code>dpm</code>。以及几乎每个 <code>DevicePolicyManager</code> 策略的正确调用姿势与前置条件。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">它是测试工具，不是产品骨架；没有业务层，UI 与架构都不能直接用。</dd>
+        <dt>怎么用</dt>
+        <dd>当成"能力字典"：把它的功能清单逐条映射到 PRD 的 G-01～G-08，缺失的项就是我们要自研的。</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="name">RushB-fr / freekiosk</div>
+        <div class="stars">★ 781</div>
+      </div>
+      <div class="tags"><span class="tag">React Native</span><span class="tag">MIT</span><span class="tag">已上架 Play</span></div>
+      <p class="desc">面向数字标牌与看板的开源 kiosk 平台，明确对标商业产品 Fully Kiosk Browser。技术栈是 React Native + 原生 Kotlin 模块，不是纯原生。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">产品级稳定性怎么做：开机自启、崩溃自恢复、远程 40+ REST 接口、MQTT 接入 Home Assistant、WebView 白名单；以及"RN 外壳 + Kotlin 原生管控模块"这个分层范式。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">它锁的是"一个网页"，我们锁的是"一个学习流程"；没有任务、没有时长、没有账本。</dd>
+        <dt>怎么用</dt>
+        <dd>作为工程基线参考；它的远程控制协议可直接迁移到我们的家长端。</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="name">mrugacz95 / kiosk</div>
+        <div class="stars">★ 308</div>
+      </div>
+      <div class="tags"><span class="tag">Kotlin</span><span class="tag">MIT</span><span class="tag">最小实现</span></div>
+      <p class="desc">一个 Activity + 一个 DeviceAdminReceiver，加一行 adb 命令，就是完整的 Lock Task。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">最干净的起点代码，附带一篇讲清 COSU 六条硬要求的文章（单一应用、隐藏 Home/Recent、禁状态栏、开机自启、禁来电打扰、封死设置入口）。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">只有锁定，没有任何管控策略与业务逻辑。</dd>
+        <dt>怎么用</dt>
+        <dd>M0 PoC 的第一天就用它跑通「DO + 锁屏 + 重启回前台」，先证明可行性再谈架构。</dd>
+      </dl>
+    </div>
+
+    <div class="card hot">
+      <div class="top">
+        <div class="name">mtvtopcom / quizgate-tv</div>
+        <div class="stars">★ 11</div>
+      </div>
+      <div class="tags"><span class="tag">Java</span><span class="tag">Apache-2.0</span><span class="tag">业务同构</span></div>
+      <p class="desc">电视端的「答题续时」：到点弹题，答对换 N 分钟；断电不丢时、重启接续、家长口令退出。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">全网唯一与我们业务模型同构的实现。答题闸门的交互、6 位口令与恢复码、看多久歇多久的双计时、断电与重启后的账本恢复，都能直接对照。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">电视遥控器交互、题目内置无题库、无知识点体系、无学习数据，代码规模也撑不起产品。</dd>
+        <dt>怎么用</dt>
+        <dd>重点读它的 CHANGELOG——记录了 1.2 到 1.6 的迭代，等于别人帮我们踩过的需求坑。</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="name">magrinj / expo-screen-time</div>
+        <div class="stars">★ 42</div>
+      </div>
+      <div class="tags"><span class="tag">Kotlin</span><span class="tag">MIT</span><span class="tag">跨端</span></div>
+      <p class="desc">把 iOS 的 Screen Time API 与 Android 的应用封禁包成一套 TypeScript 接口。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">如果要出 RN 版、或做"封禁指定 App"的通用能力，这是现成的原生层。iOS 侧直接对接 FamilyControls / ManagedSettings。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">Android 没有系统级 Screen Time API，它底层仍是 UsageStats + 无障碍，强度等同 PRD 的 L0（约 50%），扛不住"不可退出"的要求。</dd>
+        <dt>怎么用</dt>
+        <dd>只在做 iOS 版本时考虑；Android 端不要用它承担核心管控。</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <div class="name">ShalomMaman /<br>android-lockdown-dpc</div>
+        <div class="stars">★ 6</div>
+      </div>
+      <div class="tags"><span class="tag">Java</span><span class="tag">AGPL-3.0</span><span class="tag">反面教材</span></div>
+      <p class="desc">Device Owner DPC，做应用白名单与系统应用控制。</p>
+      <dl>
+        <dt>能拿什么</dt>
+        <dd class="use">白名单的具体实现方式（<code>setLockTaskPackages</code> + <code>setPackagesSuspended</code> 的组合）。</dd>
+        <dt>不能拿什么</dt>
+        <dd class="warn">AGPL-3.0，商用闭源项目不可引用代码，只能读思路。</dd>
+        <dt>怎么用</dt>
+        <dd>作为许可雷区的典型案例，提醒团队：GitHub 上"能用"和"能商用"是两件事。</dd>
+      </dl>
+    </div>
+
+  </div>
+</section>
+
+<!-- 04 许可 -->
+<section>
+  <h2><span class="idx">04</span>许可合规：比技术更容易踩的坑</h2>
+  <p class="lead">本产品如果闭源商用，许可就是硬约束，不是建议。</p>
+
+  <table>
+    <thead><tr><th style="width:16%">许可</th><th style="width:30%">含义</th><th>对本项目的影响</th><th style="width:22%">涉及仓库</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="lic ok">MIT / Apache-2.0</span></td>
+        <td>保留版权声明即可商用、可闭源、可修改</td>
+        <td><b>可以放心参考与引用</b>，注意保留 NOTICE</td>
+        <td>testdpc、freekiosk、mrugacz95/kiosk、SPYZIER、expo-screen-time、quizgate-tv</td>
+      </tr>
+      <tr>
+        <td><span class="lic bad">GPL-3.0</span></td>
+        <td>分发即须开源整个衍生作品</td>
+        <td>一旦引用，App 必须开源；对商业产品不可接受</td>
+        <td>zenwell、OCO-Server</td>
+      </tr>
+      <tr>
+        <td><span class="lic bad">AGPL-3.0</span></td>
+        <td>GPL + 网络服务条款，SaaS 也算分发</td>
+        <td><b>最危险</b>：连"只放服务端"都可能被认定传染</td>
+        <td>webview-kiosk、android-lockdown-dpc、afm</td>
+      </tr>
+      <tr>
+        <td><span class="lic mid">NOASSERTION / 无许可</span></td>
+        <td>GitHub 未识别到标准许可文件</td>
+        <td>法律上默认"保留所有权利"，<b>没有任何授权</b></td>
+        <td>Kiosk-Launcher、ripplefocus、xiaoxue-chuti-toolbox、osx86/MDM</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout risk">
+    <div class="t">执行建议</div>
+    <p>把"仅阅读、不复制代码"作为默认策略：<b>只用 MIT / Apache-2.0 的仓库做代码参考，其余只读思路</b>。
+    如果确实要复用某段实现，走一次法务确认，并在仓库根目录维护一份 <code>THIRD_PARTY.md</code> 记录来源与许可。</p>
+  </div>
+</section>
+
+<!-- 05 空白与机会 -->
+<section>
+  <h2><span class="idx">05</span>开源没覆盖的部分，就是我们的活</h2>
+  <p class="lead">把 112 个仓库的能力并起来，仍然缺四块。这四块恰好是产品的价值所在。</p>
+
+  <table>
+    <thead><tr><th style="width:22%">缺口</th><th style="width:38%">为什么开源项目不做</th><th>我们要做到什么程度</th></tr></thead>
+    <tbody>
+      <tr><td><b>时长账本</b></td><td>kiosk 项目锁的是"设备"，不关心"用了多久"；家长控制类用 UsageStats 统计，<b>重启即归零</b>，正是我们要防的漏洞</td><td>双时钟校验 + Keystore 签名 + 服务端对账，做到改时间、重启、清数据都不返还</td></tr>
+      <tr><td><b>任务完成判定</b></td><td>quizgate 只判"答对/答错"一题，没有正确率阈值、题量、错题清零的组合口径</td><td>三条件同时满足才解锁，且服务端可复算</td></tr>
+      <tr><td><b>六年级知识体系</b></td><td>中文小学题库最高 3 星，且是打印工具，没有结构化知识树与错因标签</td><td>41 个知识点 + L1–L4 分级 + 错因归因（已在配套工具表落地）</td></tr>
+      <tr><td><b>家长端闭环</b></td><td>家长控制类多为"限制应用"，不做"配额度—看进度—临时加时—周报"的运营闭环</td><td>3 分钟开箱、一屏配置、实时用量、破例留痕</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.1 建议的采用路线</h3>
+  <div class="verdict">
+    <div class="row">
+      <div class="k">第 1 周</div>
+      <div class="v">用 <b>mrugacz95/kiosk</b> 跑通「DO + Lock Task + 重启回前台」，一天内可完成；同时用 <b>testdpc</b> 对照检查还有哪些策略没开。</div>
+    </div>
+    <div class="row">
+      <div class="k">第 2 周</div>
+      <div class="v">读 <b>quizgate-tv</b> 的 CHANGELOG 与账本处理，把"断电不丢时、重启接续"的实现对照我们的第 5.6 节，补齐 PoC 用例。</div>
+    </div>
+    <div class="row">
+      <div class="k">架构期</div>
+      <div class="v">参考 <b>freekiosk</b> 的远程控制与服务端结构设计家长端通道；<b>不引入其代码</b>，只借模式。</div>
+    </div>
+    <div class="row">
+      <div class="k">规模化</div>
+      <div class="v">设备数超过 500 台再考虑 <b>Headwind MDM</b>，否则自研 DPC 的运维成本更低。</div>
+    </div>
+    <div class="row">
+      <div class="k">永远自研</div>
+      <div class="v"><b>时长账本、完成判定、知识树、家长端闭环</b>——这四块没有开源替代，也正是不被复制的部分。</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="t">一句话总结</div>
+    <p>GitHub 能帮我们把「锁住一台平板」的成本从两个月压到两周，但帮不了「让这台平板值得被解锁」。
+    <b>前者是工程，后者才是产品。</b></p>
+  </div>
+</section>
+
+<div class="foot">
+  <span>小课桌 K6 · GitHub 同类项目调研 · 2026-12-01</span>
+  <span>数据来源：GitHub REST API v3（star 数截至检索时）</span>
+</div>
+
+</div>
+</body>
+</html>
