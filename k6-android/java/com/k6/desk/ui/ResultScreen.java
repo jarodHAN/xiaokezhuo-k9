@@ -293,10 +293,13 @@ public class ResultScreen extends LinearLayout {
             }
         });
 
-        String label = a.canExam() ? "综合测试 →" : "继续练习 →";
+        boolean completed = a.ledger.isCompleted(a.prefs);
+        String label = completed ? "今日达标 · 去桌面 →"
+                : (a.canExam() ? "综合测试 →" : "继续练习 →");
         TextView go = Ui.primaryButton(getContext(), label);
         go.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
+                if (a.ledger.isCompleted(a.prefs)) { a.showHome(); return; }
                 if (a.canExam()) a.startExam();
                 else a.startRound(MainActivity.ROUND_PRACTICE);
             }

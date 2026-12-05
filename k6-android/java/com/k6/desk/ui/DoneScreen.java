@@ -139,11 +139,12 @@ public class DoneScreen extends LinearLayout {
         TextView k = Ui.text(a, "FREE TIME UNLOCKED", 11.5f, 0xCCFFFFFF, true);
         left.addView(k);
 
-        TextView v = Ui.text(a, a.clock(a.ledger.remainFree()), 34, 0xFFFFFFFF, true);
+        TextView v = Ui.text(a, com.k6.desk.core.TimeLedger.fmtFree(a.ledger.remainFree()),
+                34, 0xFFFFFFFF, true);
         v.setPadding(0, Ui.dp(a, 2), 0, 0);
         left.addView(v);
 
-        TextView s = Ui.text(a, "自由使用时间 · 用完后设备会再次锁定", 12, 0xCCFFFFFF, false);
+        TextView s = Ui.text(a, "免答题时间 · 用完后设备会再次锁定", 12, 0xCCFFFFFF, false);
         s.setPadding(0, Ui.dp(a, 4), 0, 0);
         left.addView(s);
 

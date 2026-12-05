@@ -151,11 +151,7 @@ public class ParentScreen extends LinearLayout {
                     a.prefs.setQuotaMin(a.prefs.quotaMin() + 5); sync(); } }));
 
         card.addView(rowDivider());
-        card.addView(stepper("达标解锁", "完成后可自由使用的时间", a.prefs.freeMin() + " 分钟",
-                new Runnable() { @Override public void run() {
-                    a.prefs.setFreeMin(a.prefs.freeMin() - 5); sync(); } },
-                new Runnable() { @Override public void run() {
-                    a.prefs.setFreeMin(a.prefs.freeMin() + 5); sync(); } }));
+        card.addView(freeStepper());
 
         card.addView(rowDivider());
         card.addView(stepper("每日题量", "练习环节需要完成的题数", a.prefs.targetQ() + " 题",
@@ -459,6 +455,59 @@ public class ParentScreen extends LinearLayout {
             @Override public void onClick(View v) { action.run(); }
         });
         return b;
+    }
+
+    /** 达标解锁：按天 / 小时调整免答题时长 */
+    private View freeStepper() {
+        LinearLayout row = Ui.row(getContext());
+        row.setPadding(Ui.dp(getContext(), 14), Ui.dp(getContext(), 12),
+                Ui.dp(getContext(), 14), Ui.dp(getContext(), 12));
+
+        LinearLayout left = Ui.col(getContext());
+        row.addView(left, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        left.addView(Ui.text(getContext(), "达标解锁", 13.5f, Ui.INK, true));
+        TextView s = Ui.text(getContext(), "完成后无需答题的时长", 11, Ui.INK3, false);
+        s.setPadding(0, Ui.dp(getContext(), 2), 0, 0);
+        left.addView(s);
+
+        final TextView unit = Ui.text(getContext(), a.prefs.freeUnit().equals("d") ? "按天" : "按小时",
+                11, 0xFF2E4191, true);
+        unit.setGravity(Gravity.CENTER);
+        int upx = Ui.dp(getContext(), 10), upy = Ui.dp(getContext(), 6);
+        unit.setPadding(upx, upy, upx, upy);
+        unit.setBackground(Ui.round(Ui.BRAND_SOFT, Ui.dp(getContext(), 99), 0, 0));
+        unit.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) {
+                a.prefs.setFreeUnit(a.prefs.freeUnit().equals("d") ? "h" : "d");
+                sync();
+            }
+        });
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ulp.rightMargin = Ui.dp(getContext(), 10);
+        row.addView(unit, ulp);
+
+        row.addView(stepBtn("−", new Runnable() {
+            @Override public void run() {
+                int step = a.prefs.freeUnit().equals("d") ? 1440 : 60;
+                a.prefs.setFreeMin(Math.max(0, a.prefs.freeMin() - step));
+                sync();
+            }
+        }));
+        TextView v = Ui.text(getContext(), a.prefs.freeLabel(), 15, Ui.INK, true);
+        v.setGravity(Gravity.CENTER);
+        row.addView(v, new LinearLayout.LayoutParams(Ui.dp(getContext(), 88),
+                Ui.dp(getContext(), 34)));
+        row.addView(stepBtn("+", new Runnable() {
+            @Override public void run() {
+                int step = a.prefs.freeUnit().equals("d") ? 1440 : 60;
+                a.prefs.setFreeMin(Math.min(43200, a.prefs.freeMin() + step));
+                sync();
+            }
+        }));
+
+        return row;
     }
 
     private View actions() {

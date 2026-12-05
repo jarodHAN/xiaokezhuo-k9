@@ -62,8 +62,8 @@ public class LockScreen extends LinearLayout {
 
         TextView tip = Ui.text(a,
                 tamper ? "为了不打乱节奏，本次记录已冻结。请家长在「设置 - 日期与时间」中开启自动时间后重试。"
-                        : "今天的任务还差 " + left + " 道题，完成后才能解锁 " + a.prefs.freeMin()
-                        + " 分钟自由时间。明天 04:00 会自动重置，已做的题不会丢。",
+                        : "今天的任务还差 " + left + " 道题，完成后才能解锁 " + a.prefs.freeLabel()
+                        + " 免答题时间。明天 04:00 会自动重置，已做的题不会丢。",
                 13, 0xFFC3CCF5, false);
         tip.setLineSpacing(Ui.dp(a, 6), 1f);
         tip.setPadding(Ui.dp(a, 18), Ui.dp(a, 14), Ui.dp(a, 18), Ui.dp(a, 14));

@@ -141,6 +141,14 @@ public class TimeLedger {
         String today = todayKey();
         if (today.equals(dayKey)) return;
 
+        // 达标后的免答题时段内（自由时间未耗尽）：跨天不重置任务，
+        // 孩子在这段时间里无需再答题即可使用平板（默认 2 天）。
+        if (isCompleted(prefs) && freeSec > 0 && freeConsumedSec < freeSec) {
+            dayKey = today;
+            save();
+            return;
+        }
+
         boolean missed = dayKey != null && !dayKey.isEmpty() && !lessonDone
                 && quotaSec > 0 && consumedSec >= quotaSec * 9 / 10;
         int q = prefs.quotaMin() * 60;
@@ -156,6 +164,17 @@ public class TimeLedger {
         lessonDone = false;
         seq = 0;
         prefs.clearWrong();
+    }
+
+    /** 把秒数格式化为「X 天 X 小时」「X 小时 X 分」「X 分钟」，用于展示自由时长 */
+    public static String fmtFree(int sec) {
+        if (sec <= 0) return "0 分钟";
+        int d = sec / 86400;
+        int h = (sec % 86400) / 3600;
+        int m = (sec % 3600) / 60;
+        if (d > 0) return h > 0 ? d + " 天 " + h + " 小时" : d + " 天";
+        if (h > 0) return m > 0 ? h + " 小时 " + m + " 分" : h + " 小时";
+        return m + " 分钟";
     }
 
     public static String todayKey() {

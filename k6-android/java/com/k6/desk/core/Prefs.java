@@ -21,8 +21,25 @@ public class Prefs {
     public int quotaMin() { return sp.getInt("quota_min", 60); }
     public void setQuotaMin(int v) { sp.edit().putInt("quota_min", clamp(v, 10, 120)).apply(); }
 
-    public int freeMin() { return sp.getInt("free_min", 30); }
-    public void setFreeMin(int v) { sp.edit().putInt("free_min", clamp(v, 0, 120)).apply(); }
+    /** 达标解锁时长（分钟）。默认 2 天 = 2880 分钟；上限 30 天 */
+    public int freeMin() { return sp.getInt("free_min", 2880); }
+    public void setFreeMin(int v) { sp.edit().putInt("free_min", clamp(v, 0, 43200)).apply(); }
+
+    /** 家长页调整单位：天 / 小时 */
+    public String freeUnit() { return sp.getString("free_unit", "d"); }
+    public void setFreeUnit(String v) { sp.edit().putString("free_unit", "d".equals(v) ? "d" : "h").apply(); }
+
+    /** 达标解锁时长的人类可读标签，如「2 天」「1 天 2 小时」「12 小时」 */
+    public String freeLabel() {
+        int m = freeMin();
+        if (m >= 1440) {
+            int d = m / 1440, h = (m % 1440) / 60;
+            if (h == 0) return d + " 天";
+            return d + " 天 " + h + " 小时";
+        }
+        if (m > 0 && m % 60 == 0) return (m / 60) + " 小时";
+        return m + " 分钟";
+    }
 
     public int targetQ() { return sp.getInt("target_q", 15); }
     public void setTargetQ(int v) { sp.edit().putInt("target_q", clamp(v, 5, 30)).apply(); }

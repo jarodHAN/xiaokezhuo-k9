@@ -261,8 +261,8 @@ public class HomeScreen extends LinearLayout {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         tlp.topMargin = Ui.dp(getContext(), 12);
         col.addView(tip, tlp);
-        TextView t1 = Ui.text(getContext(), "完成三项任务解锁 " + a.prefs.freeMin()
-                + " 分钟自由时间。", 11, 0xFF2E4191, false);
+        TextView t1 = Ui.text(getContext(), "完成三项任务解锁 " + a.prefs.freeLabel()
+                + " 免答题时间。", 11, 0xFF2E4191, false);
         TextView t2 = Ui.text(getContext(), "单元要先做到「初通」，复核达标才算掌握。",
                 11, 0xFF2E4191, false);
         t2.setPadding(0, Ui.dp(getContext(), 3), 0, 0);

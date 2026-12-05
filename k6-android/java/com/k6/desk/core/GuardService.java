@@ -78,7 +78,7 @@ public class GuardService extends Service {
         if (left % 15 == 0) l.save();
         if (left % 5 == 0) {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm != null) nm.notify(NID, buildNotification("自由使用时间", clock(left)));
+            if (nm != null) nm.notify(NID, buildNotification("免答题时间", TimeLedger.fmtFree(left)));
         }
         handler.postDelayed(ticker, 1000);
     }

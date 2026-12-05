@@ -1,5 +1,7 @@
 package com.k6.desk.ui;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.text.InputType;
 import android.view.Gravity;
@@ -7,13 +9,16 @@ import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.k6.desk.MainActivity;
 import com.k6.desk.core.Bank;
 import com.k6.desk.core.Progress;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -214,12 +219,28 @@ public class QuizScreen extends LinearLayout {
         refs.addView(kpChip, klp);
         card.addView(refs);
 
+        // 阅读理解材料：一段短文，孩子读完再回答下方的问题
+        if (q.passage != null && !q.passage.isEmpty()) {
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(getContext(), 150));
+            plp.topMargin = Ui.dp(getContext(), 12);
+            card.addView(passageCard(), plp);
+        }
+
         TextView stem = Ui.text(getContext(), q.stem, 19, Ui.INK, false);
         stem.setLineSpacing(Ui.dp(getContext(), 5), 1f);
         LinearLayout.LayoutParams stlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         stlp.topMargin = Ui.dp(getContext(), 12);
         card.addView(stem, stlp);
+
+        // 看图题图片
+        if (q.image != null && !q.image.isEmpty()) {
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(getContext(), 160));
+            ilp.topMargin = Ui.dp(getContext(), 10);
+            card.addView(imageView(), ilp);
+        }
 
         if ("fill".equals(q.type)) {
             card.addView(fillArea(), new LinearLayout.LayoutParams(
@@ -235,6 +256,38 @@ public class QuizScreen extends LinearLayout {
         card.addView(feedback);
 
         return card;
+    }
+
+    /** 阅读理解材料：浅色底、可滚动的短文 */
+    private View passageCard() {
+        ScrollView sv = new ScrollView(getContext());
+        TextView t = Ui.text(getContext(), q.passage, 14, Ui.INK2, false);
+        t.setLineSpacing(Ui.dp(getContext(), 5), 1f);
+        int p = Ui.dp(getContext(), 16);
+        t.setPadding(p, Ui.dp(getContext(), 12), p, Ui.dp(getContext(), 12));
+        sv.addView(t, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        sv.setBackground(Ui.round(0xFFF7F8FC, Ui.dp(getContext(), 14),
+                Math.max(1, Ui.dp(getContext(), 0.5f)), Ui.LINE));
+        return sv;
+    }
+
+    /** 看图题图片：从 assets 加载 */
+    private View imageView() {
+        try {
+            InputStream in = getContext().getAssets().open(q.image);
+            Bitmap bmp = BitmapFactory.decodeStream(in);
+            in.close();
+            if (bmp == null) throw new Exception("decode null");
+            ImageView iv = new ImageView(getContext());
+            iv.setImageBitmap(bmp);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            return iv;
+        } catch (Exception e) {
+            TextView t = Ui.text(getContext(), "图片加载失败：" + q.image, 12, Ui.RED, false);
+            t.setGravity(Gravity.CENTER);
+            return t;
+        }
     }
 
     private View choiceArea() {
@@ -345,8 +398,10 @@ public class QuizScreen extends LinearLayout {
         plp.leftMargin = Ui.dp(getContext(), 14);
         row.addView(pad, plp);
 
-        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "\u232B"};
-        for (int r = 0; r < 4; r++) {
+        // 数字键盘补上「/」（分数）与「:」（比数），数学/物理/化学填空都要用；C 一键清空
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9",
+                ".", "0", "\u232B", "/", ":", "C"};
+        for (int r = 0; r < 5; r++) {
             LinearLayout kr = Ui.row(getContext());
             LinearLayout.LayoutParams krlp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(getContext(), 44));
@@ -373,8 +428,20 @@ public class QuizScreen extends LinearLayout {
         if (submitted) return;
         if ("\u232B".equals(k)) {
             if (typed.length() > 0) typed.deleteCharAt(typed.length() - 1);
+        } else if ("C".equals(k)) {
+            typed.setLength(0);
         } else if (".".equals(k)) {
             if (typed.length() > 0 && typed.indexOf(".") < 0) typed.append('.');
+        } else if ("/".equals(k)) {
+            // 分数：一个数里只允许出现一个 /，且不能和比数的 : 混用
+            if (typed.length() > 0 && typed.indexOf("/") < 0 && typed.indexOf(":") < 0) {
+                typed.append('/');
+            }
+        } else if (":".equals(k)) {
+            // 比数：一个数里只允许出现一个 :，且不能和分数的 / 混用
+            if (typed.length() > 0 && typed.indexOf(":") < 0 && typed.indexOf("/") < 0) {
+                typed.append(':');
+            }
         } else {
             if (typed.length() < 10) typed.append(k);
         }
@@ -499,8 +566,10 @@ public class QuizScreen extends LinearLayout {
     private String norm(String s) {
         if (s == null) return "";
         String t = s.trim().toLowerCase();
+        // 比数的冒号是有效内容，不能当标点删掉；全角冒号先归一成半角
+        t = t.replace("：", ":").replace("∶", ":");
         t = t.replaceAll("\\s+", "")
-                .replaceAll("[，。、；：！？“”‘’（）《》〈〉…—·,.!?;:'\"()\\[\\]{}]", "");
+                .replaceAll("[，。、；！？“”‘’（）《》〈〉…—·,.!?;'\"()\\[\\]{}]", "");
         if (numericSubject()) {
             t = t.replace("平方厘米", "").replace("立方厘米", "").replace("厘米", "")
                     .replace("分米", "").replace("米", "").replace("千克", "").replace("克", "")

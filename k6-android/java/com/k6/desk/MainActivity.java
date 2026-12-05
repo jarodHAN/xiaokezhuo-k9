@@ -265,7 +265,9 @@ public class MainActivity extends Activity {
             return;
         }
         int sec = mode == MODE_FREE ? ledger.remainFree() : ledger.remainLearn();
-        pill.setText((mode == MODE_FREE ? "自由 " : "剩余 ") + clock(sec));
+        pill.setText(mode == MODE_FREE
+                ? "免答题 " + TimeLedger.fmtFree(sec)
+                : "剩余 " + clock(sec));
         if (netClassActive()) {
             pill.setTextColor(Ui.JADE);
             pill.setBackground(Ui.round(Ui.JADE_SOFT, Ui.dp(this, 99),
@@ -324,6 +326,12 @@ public class MainActivity extends Activity {
 
     public void showHome() {
         if (!prefs.onboarded() || currentUnit() == null) { showOnboard(); return; }
+        // 三项任务已经达标：回到首页不再进学习页，直接进「今日达标」页去桌面
+        if (ledger.isCompleted(prefs)) {
+            if (ledger.remainFree() > 0) { showDone(); return; }
+            showLock("今天的自由时间已用完");
+            return;
+        }
         screen = 0;
         enterMode(MODE_LEARN);
         setScreen(new HomeScreen(this));
@@ -348,6 +356,11 @@ public class MainActivity extends Activity {
     public void showPass() {
         screen = 13;
         setScreen(new com.k6.desk.ui.PassScreen(this));
+    }
+
+    public void showVideo() {
+        screen = 14;
+        setScreen(new com.k6.desk.ui.VideoScreen(this));
     }
 
     public void showQuiz() { startRound(ROUND_PRACTICE); }
@@ -551,6 +564,12 @@ public class MainActivity extends Activity {
         prog.save();
         if (roundMode == ROUND_EXAM && roundPass) {
             showPass();
+            return;
+        }
+        // 一轮结束后若三项任务都已达标，直接进「今日达标」页去桌面，别再停在结果页重复答题
+        if (ledger.isCompleted(prefs)) {
+            if (ledger.remainFree() > 0) { showDone(); return; }
+            showLock("今天的自由时间已用完");
             return;
         }
         showResult();
@@ -1000,6 +1019,7 @@ public class MainActivity extends Activity {
             case 11: setScreen(new SubjectScreen(this)); break;
             case 12: setScreen(new ResultScreen(this)); break;
             case 13: setScreen(new com.k6.desk.ui.PassScreen(this)); break;
+            case 14: setScreen(new com.k6.desk.ui.VideoScreen(this)); break;
             default: setScreen(new HomeScreen(this)); break;
         }
     }
@@ -1058,6 +1078,7 @@ public class MainActivity extends Activity {
                 showResult();
                 return;
             }
+            if (screen == 14) { showLesson(); return; }
             showHome();
             return;
         }

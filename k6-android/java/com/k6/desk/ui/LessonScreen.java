@@ -135,9 +135,18 @@ public class LessonScreen extends LinearLayout {
 
         bar.addView(new View(getContext()), new LinearLayout.LayoutParams(0, 1, 1f));
 
-        prev = Ui.ghostButton(getContext(), "上一页");
-        bar.addView(prev, new LinearLayout.LayoutParams(Ui.dp(getContext(), 110),
+        TextView video = Ui.ghostButton(getContext(), "▶ 教学视频");
+        bar.addView(video, new LinearLayout.LayoutParams(Ui.dp(getContext(), 140),
                 LinearLayout.LayoutParams.MATCH_PARENT));
+        video.setOnClickListener(new OnClickListener() {
+            @Override public void onClick(View v) { a.showVideo(); }
+        });
+
+        prev = Ui.ghostButton(getContext(), "上一页");
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(Ui.dp(getContext(), 110),
+                LinearLayout.LayoutParams.MATCH_PARENT);
+        plp.leftMargin = Ui.dp(getContext(), 10);
+        bar.addView(prev, plp);
         prev.setOnClickListener(new OnClickListener() {
             @Override public void onClick(View v) {
                 if (page > 0) { page--; renderPage(); }

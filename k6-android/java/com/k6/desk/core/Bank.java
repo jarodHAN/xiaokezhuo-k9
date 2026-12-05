@@ -33,6 +33,8 @@ public class Bank {
         public int answer;        // choice 的正确答案下标
         public String answerText; // fill 的答案
         public String explain;
+        public String passage;    // 阅读理解短文（可空）
+        public String image;      // 看图题图片（assets 相对路径，可空）
     }
 
     private final List<Q> all = new ArrayList<>();
@@ -75,6 +77,8 @@ public class Bank {
         q.explain = o.optString("explain");
         q.answerText = o.optString("answerText", "");
         q.answer = o.optInt("answer", 0);
+        q.passage = o.optString("passage", "");
+        q.image = o.optString("image", "");
         JSONArray op = o.optJSONArray("options");
         if (op != null) {
             q.options = new String[op.length()];
