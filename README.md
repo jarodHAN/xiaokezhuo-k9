@@ -6,6 +6,7 @@
 - 📱 真机：联想小新 Pad TB128FU（Android 13），Device Owner + Lock Task Mode
 - 🧱 技术：Java，零第三方依赖，无 Gradle（aapt2 → javac → d8 → apksigner）
 - 🗂 题库：12 个 JSON 题库 567 题 / 64 知识点
+- 💻 另有 **Mac 版**（原生 Swift/AppKit，学习闭环，无设备锁定）见 [`Mac/`](Mac/)
 
 ## 快速开始
 
@@ -20,6 +21,7 @@ adb install -r k6-desk-v1.7.1.0.apk  # 覆盖安装
 
 ```
 k6-android/     应用源码、构建脚本、各版本 APK
+Mac/            Mac 版（原生 Swift/AppKit，见 Mac/README.md）
 outputs/
 ├── k6-math-app/    PRD、UI 稿、说明文档、全部界面截图（screens/）、配套工具表
 └── animation/      数学动画支线：三视图讲解 MP4 / 3D 交互页 / 渲染脚本

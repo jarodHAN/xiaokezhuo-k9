@@ -17,3 +17,6 @@ outputs/animation/audio/*.wav
 
 # apksigner 校验文件
 *.idsig
+
+# Mac 版构建产物
+Mac/build/

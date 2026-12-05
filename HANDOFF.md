@@ -39,6 +39,10 @@ xiaokezhuo-k9/
 │   ├── assets/                 # curriculum.json（课程树）+ banks/*.json ×12（567 题）+ questions.json（旧库）
 │   ├── res/                    # 图标 / strings / device_admin.xml
 │   └── k6-desk-v*.apk          # v0.9.0~v1.4.0 + v1.7.1.0 归档（v1.4.1~v1.6.0 因内含旧金手指码已移除）
+├── Mac/                         # Mac 版：原生 Swift/AppKit（学习闭环，无设备锁定），见 Mac/README.md
+│   ├── Sources/                 # main / App / Models / Store / Theme / Screens
+│   ├── assets/                  # 与 k6-android 共用的 curriculum.json + banks/*.json
+│   └── build.sh                 # swiftc 编译 + 打包 .app
 └── outputs/
     ├── k6-math-app/            # PRD、UI 稿、安装验收说明、专项说明 HTML、截图、APK 归档、配套工具表
     │   └── screens/            # 全部真机/模拟器截图（01~51）
